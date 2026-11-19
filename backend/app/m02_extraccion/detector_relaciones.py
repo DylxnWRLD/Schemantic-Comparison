@@ -165,11 +165,15 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
                 x0, y0, x1, y1 = celda["coordenadas"]
 
                 if x0 <= centro_x <= x1 and y0 <= centro_y <= y1:
+
+                    atributos.sort(key=lambda atributo: atributo["coordenadas"][0])
+
                     atributos.append(
                         {
                             "nombre": texto["texto"],
                             "es_pk": texto["esta_subrayado"],
                             "es_fk": texto["es_cursiva"],
+                            "coordenadas": celda["coordenadas"],
                         }
                     )
 
@@ -214,10 +218,17 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
         }
 
         # 5. Construir la relación
+
         relaciones.append(
             {
                 "nombre": encabezado["texto"],
                 "pagina": pagina,
+                "coordenadas": (
+                    inicio_x,
+                    inicio_fila,
+                    fin_x,
+                    max(celda["coordenadas"][3] for celda in celdas_grupo),
+                ),
                 "atributos": atributos,
                 "llave_primaria": [
                     atributo["nombre"] for atributo in atributos if atributo["es_pk"]
@@ -231,7 +242,7 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
 if __name__ == "__main__":
     raiz_backend = Path(__file__).resolve().parents[2]
 
-    ruta_pdf = raiz_backend / "tests" / "EjemploEsquema3.pdf"
+    ruta_pdf = raiz_backend / "tests" / "EjemploEsquema4.pdf"
 
     relaciones = detectar_relaciones(ruta_pdf)
 
