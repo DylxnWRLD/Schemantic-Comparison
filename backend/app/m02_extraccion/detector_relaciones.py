@@ -1,7 +1,6 @@
 from pathlib import Path
 
-from .detector_subrayados import detectar_subrayados
-from .extractor_graficos import extraer_graficos
+from .extraccion_pdf import extraer_elementos_pdf
 
 
 def obtener_celdas(graficos: list[dict]) -> list[dict]:
@@ -22,12 +21,14 @@ def obtener_celdas(graficos: list[dict]) -> list[dict]:
             ancho = x1 - x0
             alto = y1 - y0
 
-            # Excluir subrayados y rectángulos demasiado pequeños
             if ancho < 15 or alto < 10:
                 continue
 
             celdas.append(
-                {"pagina": grafico["pagina"], "coordenadas": (x0, y0, x1, y1)}
+                {
+                    "pagina": grafico["pagina"],
+                    "coordenadas": (x0, y0, x1, y1),
+                }
             )
 
     return celdas
@@ -38,7 +39,6 @@ def agrupar_celdas(celdas: list[dict]) -> list[dict]:
 
     filas = []
 
-    # Primera etapa: agrupar por posición vertical
     for celda in sorted(
         celdas,
         key=lambda c: (
@@ -67,7 +67,6 @@ def agrupar_celdas(celdas: list[dict]) -> list[dict]:
         else:
             fila_encontrada["celdas"].append(celda)
 
-    # Segunda etapa: separar conjuntos horizontales
     grupos = []
 
     for fila in filas:
@@ -82,12 +81,8 @@ def agrupar_celdas(celdas: list[dict]) -> list[dict]:
             if grupo_actual:
                 anterior = grupo_actual[-1]
 
-                fin_anterior = anterior["coordenadas"][2]
-                inicio_actual = celda["coordenadas"][0]
+                distancia = celda["coordenadas"][0] - anterior["coordenadas"][2]
 
-                distancia = inicio_actual - fin_anterior
-
-                # Separar celdas si existe un espacio grande
                 if distancia > 12:
                     grupos.append(
                         {
@@ -96,7 +91,6 @@ def agrupar_celdas(celdas: list[dict]) -> list[dict]:
                             "celdas": grupo_actual,
                         }
                     )
-
                     grupo_actual = []
 
             grupo_actual.append(celda)
@@ -114,10 +108,12 @@ def agrupar_celdas(celdas: list[dict]) -> list[dict]:
 
 
 def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
-    """Reconoce relaciones y asocia sus atributos."""
+    """Reconoce relaciones, atributos y llaves primarias."""
 
-    textos = detectar_subrayados(ruta_pdf)
-    graficos = extraer_graficos(ruta_pdf)
+    elementos = extraer_elementos_pdf(ruta_pdf)
+
+    textos = elementos["textos"]
+    graficos = elementos["graficos"]
 
     celdas = obtener_celdas(graficos)
     grupos = agrupar_celdas(celdas)
@@ -134,7 +130,6 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
 
         fin_x = max(celda["coordenadas"][2] for celda in celdas_grupo)
 
-        # Encontrar el límite inferior de las filas anteriores
         fin_anterior = max(
             (
                 max(celda["coordenadas"][3] for celda in otro["celdas"])
@@ -165,9 +160,6 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
                 x0, y0, x1, y1 = celda["coordenadas"]
 
                 if x0 <= centro_x <= x1 and y0 <= centro_y <= y1:
-
-                    atributos.sort(key=lambda atributo: atributo["coordenadas"][0])
-
                     atributos.append(
                         {
                             "nombre": texto["texto"],
@@ -180,7 +172,7 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
                     textos_asociados.add(indice)
                     break
 
-        # 2. Buscar encabezados encima del grupo
+        # 2. Buscar el encabezado de la relación
         candidatos = []
 
         for indice, texto in enumerate(textos):
@@ -191,7 +183,6 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
                 continue
 
             tx0, ty0, tx1, ty1 = texto["coordenadas"]
-
             centro_x = (tx0 + tx1) / 2
 
             if (
@@ -205,20 +196,15 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
         if not candidatos or not atributos:
             continue
 
-        # 3. Seleccionar el encabezado más cercano
         encabezado = max(
             candidatos,
             key=lambda texto: texto["coordenadas"][1],
         )
 
-        # 4. Ordenar atributos de izquierda a derecha
-        # según sus coordenadas originales
-        posiciones = {
-            indice: texto["coordenadas"][0] for indice, texto in enumerate(textos)
-        }
+        # 3. Ordenar los atributos
+        atributos.sort(key=lambda atributo: atributo["coordenadas"][0])
 
-        # 5. Construir la relación
-
+        # 4. Construir la relación
         relaciones.append(
             {
                 "nombre": encabezado["texto"],
@@ -248,5 +234,7 @@ if __name__ == "__main__":
 
     for relacion in relaciones:
         print(f"\nRELACIÓN: {relacion['nombre']}")
-        print("Atributos:", relacion["atributos"])
+
+        print("Atributos:", [a["nombre"] for a in relacion["atributos"]])
+
         print("Llave primaria:", relacion["llave_primaria"])

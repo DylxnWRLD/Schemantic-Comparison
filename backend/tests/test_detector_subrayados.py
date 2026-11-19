@@ -4,9 +4,7 @@ from collections import Counter
 
 import pytest
 
-from app.m02_extraccion.detector_subrayados import (
-    detectar_subrayados,
-)
+from app.m02_extraccion.extraccion_pdf import detectar_subrayados
 
 
 CARPETA_PRUEBAS = Path(__file__).resolve().parent

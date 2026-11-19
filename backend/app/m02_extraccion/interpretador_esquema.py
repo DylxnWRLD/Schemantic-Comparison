@@ -1,49 +1,61 @@
 from pathlib import Path
-from pprint import pprint
 
 from .detector_relaciones import detectar_relaciones
-from .validador_referencias import validar_referencias
+from .detector_referencias import validar_referencias
 
 
 def interpretar_esquema(ruta_pdf: Path) -> dict:
-    """Integra los resultados de extracción e interpretación de M-02."""
+    """
+    Integra relaciones, atributos, llaves y referencias
+    observables de un esquema relacional en PDF.
+    """
 
+    ruta_pdf = Path(ruta_pdf)
+
+    if not ruta_pdf.is_file():
+        raise FileNotFoundError(f"No se encontró el documento: {ruta_pdf}")
+
+    # 1. Identificar relaciones y atributos.
     relaciones = detectar_relaciones(ruta_pdf)
+
+    # 2. Identificar y validar referencias.
     validacion = validar_referencias(ruta_pdf)
 
-    referencias = []
+    dependencias_referenciales = []
     observaciones = []
 
-    # 1. Construir las dependencias referenciales observadas
-    for resultado in validacion["referencias"]:
-        referencia = {
-            "pagina": resultado["pagina"],
-            "relacion_origen": resultado["relacion_origen"],
-            "atributo_origen": resultado["atributo_origen"],
-            "relacion_destino": resultado["relacion_destino"],
-            "atributo_destino": resultado["atributo_destino"],
-            "conexion_completa": resultado["conexion_completa"],
+    # 3. Organizar las referencias detectadas.
+    for referencia in validacion["referencias"]:
+
+        dependencia = {
+            "pagina": referencia["pagina"],
+            "relacion_origen": referencia["relacion_origen"],
+            "atributo_origen": referencia["atributo_origen"],
+            "relacion_destino": referencia["relacion_destino"],
+            "atributo_destino": referencia["atributo_destino"],
+            "conexion_completa": referencia["conexion_completa"],
             "evidencia": {
-                "dibujo": resultado["dibujo"],
-                "punta_detectada": resultado["punta_detectada"],
-                "cursiva_origen": resultado["cursiva_origen"],
-                "pk_destino": resultado["pk_destino"],
+                "dibujo": referencia["dibujo"],
+                "punta_detectada": referencia["punta_detectada"],
+                "cursiva_origen": referencia["cursiva_origen"],
+                "pk_destino": referencia["pk_destino"],
             },
         }
 
-        referencias.append(referencia)
+        dependencias_referenciales.append(dependencia)
 
-        for mensaje in resultado["observaciones"]:
+        for mensaje in referencia["observaciones"]:
             observaciones.append(
                 {
                     "tipo": "referencia",
-                    "pagina": resultado["pagina"],
-                    "dibujo": resultado["dibujo"],
+                    "pagina": referencia["pagina"],
+                    "relacion_origen": referencia["relacion_origen"],
+                    "atributo_origen": referencia["atributo_origen"],
                     "descripcion": mensaje,
                 }
             )
 
-    # 2. Registrar marcas FK sin referencia identificada
+    # 4. Incorporar atributos FK sin referencia observada.
     for atributo in validacion["fk_sin_referencia"]:
         observaciones.append(
             {
@@ -55,22 +67,38 @@ def interpretar_esquema(ruta_pdf: Path) -> dict:
             }
         )
 
-    # 3. Construir la salida consolidada
-    esquema = {
+    # 5. Construir la representación interpretada.
+    return {
         "documento": ruta_pdf.name,
         "relaciones": relaciones,
-        "dependencias_referenciales": referencias,
+        "dependencias_referenciales": dependencias_referenciales,
         "observaciones": observaciones,
     }
 
-    return esquema
-
 
 if __name__ == "__main__":
+
     raiz_backend = Path(__file__).resolve().parents[2]
-    ruta_pdf = raiz_backend / "tests" / "EjemploEsquema3.pdf"
+    ruta_pdf = raiz_backend / "tests" / "EjemploEsquema4.pdf"
 
-    esquema = interpretar_esquema(ruta_pdf)
+    resultado = interpretar_esquema(ruta_pdf)
 
-    print("\n--- ESQUEMA INTERPRETADO ---")
-    pprint(esquema, sort_dicts=False)
+    print("\n--- INTERPRETACIÓN DEL ESQUEMA ---")
+    print("Documento:", resultado["documento"])
+
+    print("\nRelaciones:", len(resultado["relaciones"]))
+
+    print(
+        "Atributos:",
+        sum(len(relacion["atributos"]) for relacion in resultado["relaciones"]),
+    )
+
+    print(
+        "Dependencias referenciales:",
+        len(resultado["dependencias_referenciales"]),
+    )
+
+    print("\n--- OBSERVACIONES ---")
+
+    for observacion in resultado["observaciones"]:
+        print(observacion)

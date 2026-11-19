@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from app.m02_extraccion.asociador_atributos import asociar_atributos
+from app.m02_extraccion.detector_referencias import asociar_atributos
 
 CARPETA_PRUEBAS = Path(__file__).resolve().parent
 

@@ -3,7 +3,6 @@ from pathlib import Path
 import pytest
 
 from app.m02_extraccion.detector_relaciones import detectar_relaciones
-
 CARPETA_PRUEBAS = Path(__file__).resolve().parent
 
 
