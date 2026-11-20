@@ -1,17 +1,13 @@
 from pathlib import Path
-import pymupdf as fitz
+import pymupdf as pdf
 
-# ==========================================================
 # 1. EXTRACCIÓN DE TEXTOS
-# ==========================================================
-
-
 def extraer_textos(ruta_pdf: Path) -> list[dict]:
     """Extrae los textos y sus propiedades tipográficas."""
 
     textos = []
 
-    with fitz.open(ruta_pdf) as documento:
+    with pdf.open(ruta_pdf) as documento:
         for numero_pagina, pagina in enumerate(documento, start=1):
 
             contenido = pagina.get_text("dict")
@@ -41,26 +37,20 @@ def extraer_textos(ruta_pdf: Path) -> list[dict]:
     return textos
 
 
-# ==========================================================
 # 2. EXTRACCIÓN DE ELEMENTOS GRÁFICOS
-# ==========================================================
-
-
 def extraer_graficos(ruta_pdf: Path) -> list[dict]:
     """Extrae rectángulos, líneas y otros trazados vectoriales."""
 
     graficos = []
 
-    with fitz.open(ruta_pdf) as documento:
+    with pdf.open(ruta_pdf) as documento:
         for numero_pagina, pagina in enumerate(documento, start=1):
-
             dibujos = pagina.get_drawings()
-
+            
             for indice, dibujo in enumerate(dibujos):
                 operaciones = []
 
                 for elemento in dibujo["items"]:
-
                     tipo = elemento[0]
 
                     if tipo == "l":
@@ -93,18 +83,20 @@ def extraer_graficos(ruta_pdf: Path) -> list[dict]:
                     elif tipo == "qu":
                         cuadrilatero = elemento[1]
 
+                        puntos = []
+
+                        for punto in (
+                            cuadrilatero.ul,
+                            cuadrilatero.ur,
+                            cuadrilatero.ll,
+                            cuadrilatero.lr
+                        ):
+                            puntos.append((punto.x, punto.y))
+
                         operaciones.append(
                             {
                                 "tipo": "cuadrilatero",
-                                "puntos": [
-                                    (punto.x, punto.y)
-                                    for punto in (
-                                        cuadrilatero.ul,
-                                        cuadrilatero.ur,
-                                        cuadrilatero.ll,
-                                        cuadrilatero.lr,
-                                    )
-                                ],
+                                "puntos": puntos,
                             }
                         )
 
@@ -125,15 +117,10 @@ def extraer_graficos(ruta_pdf: Path) -> list[dict]:
                         "operaciones": operaciones,
                     }
                 )
-
     return graficos
 
 
-# ==========================================================
 # 3. DETECCIÓN DE SUBRAYADOS
-# ==========================================================
-
-
 def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
     """Identifica los textos que presentan un subrayado gráfico."""
 
@@ -141,17 +128,14 @@ def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
     graficos = extraer_graficos(ruta_pdf)
 
     for texto in textos:
-
         tx0, ty0, tx1, ty1 = texto["coordenadas"]
-
         esta_subrayado = False
-
         
         for grafico in graficos:
             if grafico["pagina"] != texto["pagina"]:
                 continue
 
-            # 1. Detectar subrayados como trazados rellenos
+            # Detectar subrayados como trazados rellenos
             if grafico["tipo_trazado"] == "f":
                 gx0, gy0, gx1, gy1 = grafico["coordenadas"]
 
@@ -177,7 +161,7 @@ def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
                             esta_subrayado = True
                             break
 
-            # 2. Detectar subrayados como líneas o rectángulos
+            # Detectar subrayados como líneas o rectángulos
             for operacion in grafico["operaciones"]:
 
                 if operacion["tipo"] == "linea":
@@ -186,7 +170,7 @@ def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
 
                 elif operacion["tipo"] == "rectangulo":
                     x0, y0, x1, y1 = operacion["coordenadas"]
-
+                    
                     if y1 - y0 > 3:
                         continue
 
@@ -229,11 +213,7 @@ def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
 
 
 
-# ==========================================================
 # 4. INTEGRACIÓN DE ELEMENTOS DEL PDF
-# ==========================================================
-
-
 def extraer_elementos_pdf(ruta_pdf: Path) -> dict:
     """Agrupa la información textual y gráfica del PDF."""
 
@@ -243,23 +223,16 @@ def extraer_elementos_pdf(ruta_pdf: Path) -> dict:
     }
 
 
-# ==========================================================
 # EJECUCIÓN INDIVIDUAL
-# ==========================================================
-
 if __name__ == "__main__":
 
     raiz_backend = Path(__file__).resolve().parents[2]
-
     ruta_pdf = raiz_backend / "tests" / "EjemploEsquema9.pdf"
-
     resultado = extraer_elementos_pdf(ruta_pdf)
 
     print("\n--- EXTRACCIÓN DEL PDF ---")
-
     print("Textos:", len(resultado["textos"]))
     print("Gráficos:", len(resultado["graficos"]))
-
     print("\n--- TEXTOS Y MARCAS TIPOGRÁFICAS ---")
 
     for texto in resultado["textos"]:
