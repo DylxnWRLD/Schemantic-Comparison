@@ -109,10 +109,8 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
     """Reconoce relaciones, atributos y llaves primarias."""
 
     elementos = extraer_elementos_pdf(ruta_pdf)
-
     textos = elementos["textos"]
     graficos = elementos["graficos"]
-
     celdas = obtener_celdas(graficos)
     grupos = agrupar_celdas(celdas)
 
@@ -123,12 +121,10 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
         celdas_grupo = grupo["celdas"]
 
         inicio_fila = min(celda["coordenadas"][1] for celda in celdas_grupo)
-
         inicio_x = min(celda["coordenadas"][0] for celda in celdas_grupo)
-
         fin_x = max(celda["coordenadas"][2] for celda in celdas_grupo)
 
-        fin_ultima_celda = max(
+        fin_grupo_superior = max(
             (
                 max(celda["coordenadas"][3] for celda in otro["celdas"])
                 for otro in grupos
@@ -150,7 +146,6 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
                 continue
 
             tx0, ty0, tx1, ty1 = texto["coordenadas"]
-
             centro_x = (tx0 + tx1) / 2
             centro_y = (ty0 + ty1) / 2
 
@@ -185,7 +180,7 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
 
             if (
                 ty1 <= inicio_fila
-                and ty0 >= fin_ultima_celda
+                and ty0 >= fin_grupo_superior
                 and inicio_fila - ty1 <= 40
                 and inicio_x - 20 <= centro_x <= fin_x + 20
             ):
@@ -219,20 +214,15 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
                 ],
             }
         )
-
     return relaciones
 
 
 if __name__ == "__main__":
     raiz_backend = Path(__file__).resolve().parents[2]
-
     ruta_pdf = raiz_backend / "tests" / "EjemploEsquema4.pdf"
-
     relaciones = detectar_relaciones(ruta_pdf)
 
     for relacion in relaciones:
         print(f"\nRELACIÓN: {relacion['nombre']}")
-
         print("Atributos:", [a["nombre"] for a in relacion["atributos"]])
-
         print("Llave primaria:", relacion["llave_primaria"])
