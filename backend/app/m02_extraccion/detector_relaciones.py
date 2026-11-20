@@ -1,5 +1,4 @@
 from pathlib import Path
-
 from .extraccion_pdf import extraer_elementos_pdf
 
 
@@ -17,7 +16,6 @@ def obtener_celdas(graficos: list[dict]) -> list[dict]:
                 continue
 
             x0, y0, x1, y1 = operacion["coordenadas"]
-
             ancho = x1 - x0
             alto = y1 - y0
 
@@ -48,7 +46,7 @@ def agrupar_celdas(celdas: list[dict]) -> list[dict]:
     ):
         pagina = celda["pagina"]
         y0 = celda["coordenadas"][1]
-
+        
         fila_encontrada = None
 
         for fila in filas:
@@ -79,9 +77,9 @@ def agrupar_celdas(celdas: list[dict]) -> list[dict]:
 
         for celda in celdas_ordenadas:
             if grupo_actual:
-                anterior = grupo_actual[-1]
+                ultima_celda = grupo_actual[-1]
 
-                distancia = celda["coordenadas"][0] - anterior["coordenadas"][2]
+                distancia = celda["coordenadas"][0] - ultima_celda["coordenadas"][2]
 
                 if distancia > 12:
                     grupos.append(
@@ -130,7 +128,7 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
 
         fin_x = max(celda["coordenadas"][2] for celda in celdas_grupo)
 
-        fin_anterior = max(
+        fin_ultima_celda = max(
             (
                 max(celda["coordenadas"][3] for celda in otro["celdas"])
                 for otro in grupos
@@ -187,7 +185,7 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
 
             if (
                 ty1 <= inicio_fila
-                and ty0 >= fin_anterior
+                and ty0 >= fin_ultima_celda
                 and inicio_fila - ty1 <= 40
                 and inicio_x - 20 <= centro_x <= fin_x + 20
             ):
