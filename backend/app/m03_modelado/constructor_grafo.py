@@ -1,6 +1,11 @@
 from pathlib import Path
+
 import networkx as nx
+import matplotlib.pyplot as plt
+
 from app.m02_extraccion.interpretador_esquema import interpretar_esquema
+
+
 
 
 def identificar_referencias_compuestas(grafo: nx.MultiDiGraph) -> list[dict]:
@@ -135,6 +140,7 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
             or not referencia["atributo_origen"]
             or not referencia["atributo_destino"]
         ):
+            
             grafo.graph["referencias_no_modeladas"].append(referencia.copy())
             continue
 
@@ -147,15 +153,86 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
             pagina=pagina,
             evidencia=referencia["evidencia"].copy(),
         )
-        
-        # 4. Identificar posibles referencias compuestas.
-        grafo.graph["referencias_compuestas_candidatas"] = (
-            identificar_referencias_compuestas(grafo)
+
+    # 4. Identificar posibles referencias compuestas.
+    grafo.graph["referencias_compuestas_candidatas"] = (
+        identificar_referencias_compuestas(grafo)
+    )
+
+    return grafo
+
+
+def visualizar_grafo(grafo):
+    plt.figure(figsize=(16, 11))
+
+    posiciones = nx.spring_layout(
+        grafo,
+        seed=42,
+        k=1.5,
+        iterations=150
+    )
+
+    etiquetas = {}
+
+    for nodo, datos in grafo.nodes(data=True):
+
+        nombre = datos["nombre"]
+
+        atributos_texto = []
+
+        for atributo in datos["atributos"]:
+
+            nombre_atributo = atributo["nombre"]
+
+            marcas = []
+
+            if atributo["es_pk"]:
+                marcas.append("PK")
+
+            if atributo["es_fk"]:
+                marcas.append("FK")
+
+            if marcas:
+                nombre_atributo += f" ({', '.join(marcas)})"
+
+            atributos_texto.append(nombre_atributo)
+
+        etiquetas[nodo] = (
+            nombre
+            + "\n──────────\n"
+            + "\n".join(atributos_texto)
         )
 
-    return grafo
+    nx.draw_networkx_nodes(
+        grafo,
+        posiciones,
+        node_size=8500,
+        node_color="#DCEBFA",
+        edgecolors="#0068B7",
+        node_shape="s"
+    )
 
-    return grafo
+    nx.draw_networkx_edges(
+        grafo,
+        posiciones,
+        arrows=True,
+        arrowsize=20,
+        edge_color="#555555",
+        node_size=8500
+    )
+
+    nx.draw_networkx_labels(
+        grafo,
+        posiciones,
+        labels=etiquetas,
+        font_size=8,
+        font_color="#222222"
+    )
+
+    plt.title("Representación del esquema relacional")
+    plt.axis("off")
+    plt.tight_layout()
+    plt.show()
 
 
 if __name__ == "__main__":
@@ -166,6 +243,8 @@ if __name__ == "__main__":
 
     esquema = interpretar_esquema(ruta_pdf)
     grafo = construir_grafo(esquema)
+    
+    visualizar_grafo(grafo)
 
     print("\n--- GRAFO DEL ESQUEMA ---")
 

@@ -4,11 +4,7 @@ from math import hypot
 from .extraccion_pdf import extraer_graficos
 from .detector_relaciones import detectar_relaciones
 
-# ==========================================================
 # 1. FUNCIONES GEOMÉTRICAS
-# ==========================================================
-
-
 def distancia_a_rectangulo(punto, rectangulo):
     """Distancia mínima entre un punto y un rectángulo."""
 
@@ -20,16 +16,10 @@ def distancia_a_rectangulo(punto, rectangulo):
 
     return hypot(dx, dy)
 
-
 def distancia_entre_puntos(a, b):
     return hypot(a[0] - b[0], a[1] - b[1])
 
-
-# ==========================================================
 # 2. DETECCIÓN DE CONEXIONES
-# ==========================================================
-
-
 def detectar_conexiones(ruta_pdf: Path) -> list[dict]:
     """Detecta conexiones trazadas y flechas vectoriales rellenas."""
 
@@ -63,11 +53,7 @@ def detectar_conexiones(ruta_pdf: Path) -> list[dict]:
 
         # Caso 2: flechas verdes rellenas del ejemplo 9.
         elif tipo == "f":
-            # Se exige geometría compatible con una flecha
-            # y no simplemente cualquier trazado relleno.
             if len(segmentos) == 7:
-                # Primeros cuatro segmentos: cuerpo.
-                # Últimos tres: triángulo de la punta.
                 cuerpo = segmentos[:4]
                 triangulo = segmentos[4:]
 
@@ -92,7 +78,6 @@ def detectar_conexiones(ruta_pdf: Path) -> list[dict]:
                 )
 
                 punta = segmentos[0]["fin"]
-
                 x0, y0, x1, y1 = rectangulo
 
                 # Extremo del rectángulo opuesto a la punta.
@@ -100,7 +85,7 @@ def detectar_conexiones(ruta_pdf: Path) -> list[dict]:
                     origen = (x1, (y0 + y1) / 2)
                 else:
                     origen = (x0, (y0 + y1) / 2)
-
+                    
                 destino = punta
 
             else:
@@ -116,13 +101,9 @@ def detectar_conexiones(ruta_pdf: Path) -> list[dict]:
                     "punta_integrada": True,
                 }
             )
-
     return conexiones
 
-
-# ==========================================================
 # 3. DETECCIÓN DE PUNTAS DE FLECHA
-# ==========================================================
 def detectar_puntas_flecha(graficos: list[dict]) -> list[dict]:
     """Identifica trazados rellenos pequeños que podrían ser flechas."""
 
@@ -194,11 +175,7 @@ def extremo_con_flecha(
     return candidatos[0][0]
 
 
-# ==========================================================
 # 4. ASOCIACIÓN DE RELACIONES
-# ==========================================================
-
-
 def encontrar_relacion(
     punto,
     pagina,
@@ -235,16 +212,13 @@ def asociar_referencias(ruta_pdf: Path) -> list[dict]:
     conexiones = detectar_conexiones(ruta_pdf)
     relaciones = detectar_relaciones(ruta_pdf)
     graficos = extraer_graficos(ruta_pdf)
-
     puntas = detectar_puntas_flecha(graficos)
 
     resultados = []
 
     for conexion in conexiones:
         pagina = conexion["pagina"]
-
         relacion_inicio = encontrar_relacion(conexion["inicio"], pagina, relaciones)
-
         relacion_fin = encontrar_relacion(conexion["fin"], pagina, relaciones)
 
         if conexion.get("punta_integrada"):
@@ -265,7 +239,6 @@ def asociar_referencias(ruta_pdf: Path) -> list[dict]:
             punto_destino = conexion["inicio"]
 
         else:
-            # No inferimos la orientación sin evidencia.
             continue
 
         if origen is None or destino is None:
@@ -286,15 +259,10 @@ def asociar_referencias(ruta_pdf: Path) -> list[dict]:
                 "estado": "orientada",
             }
         )
-
     return resultados
 
 
-# ==========================================================
 # 5. ASOCIACIÓN DE ATRIBUTOS
-# ==========================================================
-
-
 def localizar_atributo(
     punto,
     relacion,
@@ -345,7 +313,14 @@ def asociar_atributos(ruta_pdf: Path) -> list[dict]:
     relaciones = detectar_relaciones(ruta_pdf)
     referencias = asociar_referencias(ruta_pdf)
 
-    indice = {(r["pagina"], r["nombre"]): r for r in relaciones}
+    indice = {}
+
+    for relacion in relaciones:
+        identificador = (
+            relacion["pagina"],
+            relacion["nombre"]
+        )
+        indice[identificador] = relacion
 
     resultados = []
 
@@ -353,11 +328,9 @@ def asociar_atributos(ruta_pdf: Path) -> list[dict]:
         pagina = referencia["pagina"]
 
         origen = indice.get((pagina, referencia["relacion_origen"]))
-
         destino = indice.get((pagina, referencia["relacion_destino"]))
 
         resultado_origen = localizar_atributo(referencia["punto_origen"], origen)
-
         resultado_destino = localizar_atributo(referencia["punto_destino"], destino)
 
         resultados.append(
@@ -374,12 +347,7 @@ def asociar_atributos(ruta_pdf: Path) -> list[dict]:
 
     return resultados
 
-
-# ==========================================================
 # 6. VALIDACIÓN DE REFERENCIAS
-# ==========================================================
-
-
 def validar_referencias(ruta_pdf: Path) -> dict:
     """Contrasta las referencias con las marcas de llaves."""
 
@@ -418,7 +386,7 @@ def validar_referencias(ruta_pdf: Path) -> dict:
         origen = indice_atributos.get(origen_id)
         destino = indice_atributos.get(destino_id)
 
-        completa = (
+        referencia_geometrica_completa = (
             referencia["punta_detectada"]
             and referencia["estado_atributo_origen"] == "asociado"
             and referencia["estado_atributo_destino"] == "asociado"
@@ -431,7 +399,7 @@ def validar_referencias(ruta_pdf: Path) -> dict:
 
         observaciones = []
 
-        if not completa:
+        if not referencia_geometrica_completa:
             observaciones.append("Referencia geométrica incompleta o ambigua.")
         else:
             fk_con_referencia.add(origen_id)
@@ -445,7 +413,7 @@ def validar_referencias(ruta_pdf: Path) -> dict:
         resultados.append(
             {
                 **referencia,
-                "conexion_completa": completa,
+                "conexion_completa": referencia_geometrica_completa,                
                 "cursiva_origen": cursiva,
                 "pk_destino": pk_destino,
                 "observaciones": observaciones,
@@ -475,15 +443,10 @@ def validar_referencias(ruta_pdf: Path) -> dict:
         "fk_sin_referencia": fk_sin_referencia,
     }
 
-
-# ==========================================================
 # EJECUCIÓN INDIVIDUAL
-# ==========================================================
-
 if __name__ == "__main__":
     raiz_backend = Path(__file__).resolve().parents[2]
     ruta_pdf = raiz_backend / "tests" / "EjemploEsquema9.pdf"
-
     resultado = validar_referencias(ruta_pdf)
 
     print("\n--- REFERENCIAS ---")
