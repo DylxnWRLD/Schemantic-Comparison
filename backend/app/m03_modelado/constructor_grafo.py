@@ -30,47 +30,15 @@ def crear_diagnostico(
 
 
 def construir_diagnosticos(esquema: dict) -> list[dict]:
-    """
-    Organiza las observaciones producidas por M-02.
-    """
-
-    diagnosticos = []
-
-    for observacion in esquema.get("observaciones", []):
-        tipo = observacion.get("tipo", "observacion")
-
-        if tipo == "fk_sin_referencia":
-            codigo = "FK_SIN_REFERENCIA"
-            nivel = "advertencia"
-        elif tipo == "referencia":
-            codigo = "REFERENCIA_OBSERVADA"
-            nivel = "advertencia"
-        else:
-            codigo = "OBSERVACION_INTERPRETACION"
-            nivel = "informativo"
-
-        alcance = {
-            clave: observacion[clave]
-            for clave in (
-                "pagina",
-                "relacion",
-                "atributo",
-                "relacion_origen",
-                "atributo_origen",
-            )
-            if clave in observacion
+    """Conserva sin reclasificar los diagnósticos de M-02 (DIAG-01 a DIAG-06)."""
+    return [
+        {
+            **diagnostico,
+            "alcance": diagnostico.get("alcance", {}).copy(),
         }
+        for diagnostico in esquema.get("diagnosticos", [])
+    ]
 
-        diagnosticos.append(
-            crear_diagnostico(
-                codigo,
-                nivel,
-                alcance,
-                observacion.get("descripcion", ""),
-            )
-        )
-
-    return diagnosticos
 
 # 3. CONSTRUCCIÓN DEL GRAFO PRINCIPAL
 def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
@@ -88,10 +56,14 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
 
     # Información general.
     grafo.graph["documento"] = esquema["documento"]
-    grafo.graph["observaciones"] = [
-        obs.copy() for obs in esquema.get("observaciones", [])
-    ]
     grafo.graph["diagnosticos"] = construir_diagnosticos(esquema)
+    grafo.graph["referencias_incompletas"] = [
+        {
+            **referencia,
+            "evidencia": referencia.get("evidencia", {}).copy(),
+        }
+        for referencia in esquema.get("referencias_incompletas", [])
+    ]
     grafo.graph["referencias_no_modeladas"] = []
 
     # 3.1. Vértices de relaciones y atributos
@@ -140,80 +112,70 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
                 tipo="pertenencia",
             )
 
-    # 3.3. Aristas de dependencias referenciales
+    # 3.3. Aristas de dependencias referenciales confirmadas por M-02.
+    # Las marcas FK/PK se diagnostican en M-02 y no impiden modelar una
+    # conexión geométrica completa. DIAG-07 se reserva para errores en M-03.
     for referencia in esquema["dependencias_referenciales"]:
-
         pagina = referencia["pagina"]
+        relacion_origen = referencia.get("relacion_origen")
+        atributo_origen = referencia.get("atributo_origen")
+        relacion_destino = referencia.get("relacion_destino")
+        atributo_destino = referencia.get("atributo_destino")
 
-        origen = id_atributo(
-            pagina,
-            referencia["relacion_origen"],
-            referencia["atributo_origen"] or "",
+        origen = (
+            id_atributo(pagina, relacion_origen, atributo_origen)
+            if relacion_origen is not None and atributo_origen is not None
+            else None
         )
-
-        destino = id_atributo(
-            pagina,
-            referencia["relacion_destino"],
-            referencia["atributo_destino"] or "",
+        destino = (
+            id_atributo(pagina, relacion_destino, atributo_destino)
+            if relacion_destino is not None and atributo_destino is not None
+            else None
         )
 
         errores = []
-
-        if not referencia["conexion_completa"]:
+        if not referencia.get("conexion_completa", False):
             errores.append("La conexión no está completa.")
+        if origen is None or not grafo.has_node(origen):
+            errores.append("No existe el atributo de origen en el grafo.")
+        if destino is None or not grafo.has_node(destino):
+            errores.append("No existe el atributo de destino en el grafo.")
 
-        if not grafo.has_node(origen):
-            errores.append("No existe el atributo de origen.")
-
-        if not grafo.has_node(destino):
-            errores.append("No existe el atributo de destino.")
-
-        if not errores and not grafo.nodes[origen]["es_fk"]:
-            errores.append("El atributo de origen no está identificado como FK.")
+        # Evita modelar una arista hacia un vértice incorrecto si la entrada
+        # no señala dos atributos de relaciones existentes.
+        if not errores:
+            if grafo.nodes[origen].get("tipo") != "atributo":
+                errores.append("El origen no es un vértice de atributo.")
+            if grafo.nodes[destino].get("tipo") != "atributo":
+                errores.append("El destino no es un vértice de atributo.")
 
         if errores:
-
-            grafo.graph["referencias_no_modeladas"].append(referencia.copy())
-
+            grafo.graph["referencias_no_modeladas"].append(
+                {**referencia, "evidencia": referencia.get("evidencia", {}).copy()}
+            )
             grafo.graph["diagnosticos"].append(
                 crear_diagnostico(
-                    codigo="REFERENCIA_NO_MODELADA",
+                    codigo="DIAG-07",
                     nivel="advertencia",
                     alcance={
+                        "componente": "REF",
                         "pagina": pagina,
-                        "relacion_origen": referencia["relacion_origen"],
-                        "atributo_origen": referencia["atributo_origen"],
-                        "relacion_destino": referencia["relacion_destino"],
-                        "atributo_destino": referencia["atributo_destino"],
+                        "relacion_origen": relacion_origen,
+                        "atributo_origen": atributo_origen,
+                        "relacion_destino": relacion_destino,
+                        "atributo_destino": atributo_destino,
                     },
                     descripcion=" ".join(errores),
                 )
             )
             continue
 
-        # Se conserva una advertencia si el destino no es PK.
-        if not grafo.nodes[destino]["es_pk"]:
-
-            grafo.graph["diagnosticos"].append(
-                crear_diagnostico(
-                    codigo="DESTINO_NO_PK",
-                    nivel="advertencia",
-                    alcance={
-                        "pagina": pagina,
-                        "atributo": destino,
-                    },
-                    descripcion=(
-                        "El atributo referenciado no está "
-                        "identificado como parte de una llave primaria."
-                    ),
-                )
-            )
         grafo.add_edge(
             origen,
             destino,
             tipo="dependencia_referencial",
             pagina=pagina,
-            evidencia=referencia["evidencia"].copy(),
+            evidencia=referencia.get("evidencia", {}).copy(),
         )
 
     # 3.4. Información derivada

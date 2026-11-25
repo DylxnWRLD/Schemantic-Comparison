@@ -29,7 +29,28 @@ def obtener_celdas(graficos: list[dict]) -> list[dict]:
                 }
             )
 
-    return celdas
+    # Descartar rectángulos contenedores (marcos de página o paneles).
+    # No son celdas, aunque el PDF los represente como rectángulos.
+    reales = []
+    for i, celda in enumerate(celdas):
+        x0, y0, x1, y1 = celda["coordenadas"]
+        contiene = False
+        for j, otra in enumerate(celdas):
+            if i == j or celda["pagina"] != otra["pagina"]:
+                continue
+            a0, b0, a1, b1 = otra["coordenadas"]
+            if (
+                x0 <= a0
+                and y0 <= b0
+                and x1 >= a1
+                and y1 >= b1
+                and (x0 < a0 or y0 < b0 or x1 > a1 or y1 > b1)
+            ):
+                contiene = True
+                break
+        if not contiene:
+            reales.append(celda)
+    return reales
 
 
 def agrupar_celdas(celdas: list[dict]) -> list[dict]:
@@ -46,7 +67,7 @@ def agrupar_celdas(celdas: list[dict]) -> list[dict]:
     ):
         pagina = celda["pagina"]
         y0 = celda["coordenadas"][1]
-        
+
         fila_encontrada = None
 
         for fila in filas:
