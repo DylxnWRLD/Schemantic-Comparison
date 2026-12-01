@@ -1,0 +1,350 @@
+{
+    "fuente": "Taxonomía de elementos y hallazgos para los esquemas relacionales.xlsx",
+    "hojas": {
+        "elementos": [
+            {
+                "Código": "REL",
+                "Componente": "Relaciones",
+                "Información observable": "Nombre de relación, atributos asociados, llave primaria y referencias entrantes/salientes.",
+                "Límite de interpretación": "No permite conocer por sí solo la entidad o cardinalidad del dominio."
+            },
+            {
+                "Código": "ATR-PK",
+                "Componente": "Atributos de llave primaria",
+                "Información observable": "Nombre, pertenencia a PK, número de componentes, participación simultánea como FK.",
+                "Límite de interpretación": "No permite afirmar unicidad de otras llaves candidatas no marcadas."
+            },
+            {
+                "Código": "ATR-FK",
+                "Componente": "Atributos de llave foránea",
+                "Información observable": "Nombre, marca FK, relación de origen y conexiones observadas.",
+                "Límite de interpretación": "Una marca FK aislada no confirma su destino."
+            },
+            {
+                "Código": "ATR-NL",
+                "Componente": "Atributos no llave",
+                "Información observable": "Nombre y relación propietaria, siempre que no estén marcados PK ni FK.",
+                "Límite de interpretación": "No permite inferir atomicidad de valores."
+            },
+            {
+                "Código": "REF",
+                "Componente": "Dependencias referenciales",
+                "Información observable": "Origen, destino, dirección y atributos conectados; evidencia de flecha.",
+                "Límite de interpretación": "No permite determinar cardinalidades de asociaciones por sí sola."
+            },
+            {
+                "Código": "FUN",
+                "Componente": "Dependencias funcionales observables",
+                "Información observable": "Para una PK identificada K, K determina los atributos no llave de su relación.",
+                "Límite de interpretación": "No permite confirmar dependencias parciales/transitivas adicionales ni 2FN/3FN."
+            }
+        ],
+        "diagnosticos": [
+            {
+                "Código": "DIAG-01",
+                "Diagnóstico": "Llave primaria no identificada",
+                "Componente": "REL / ATR-PK",
+                "Condición observable": "Una relación extraída no contiene atributos identificados como PK.",
+                "Evidencia necesaria": "Relación y atributos extraídos\nMarcas PK ausentes.",
+                "Limitación": "No afirmar que el diseño carece de PK: podría tratarse de una limitación tipográfica o de extracción."
+            },
+            {
+                "Código": "DIAG-02",
+                "Diagnóstico": "Llave foránea sin referencia completa",
+                "Componente": "ATR-FK / REF",
+                "Condición observable": "Un atributo identificado como FK no participa como origen en una conexión geométrica completa y asociada.",
+                "Evidencia necesaria": "Marca FK\nConexiones del PDF y su asociación.",
+                "Limitación": "No implica ausencia real de referencia cuando la extracción es incompleta."
+            },
+            {
+                "Código": "DIAG-03",
+                "Diagnóstico": "Referencia geométrica incompleta",
+                "Componente": "REF",
+                "Condición observable": "Se observa una conexión dirigida cuyo extremo de origen o destino no puede asociarse a un atributo.",
+                "Evidencia necesaria": "Extremos de la flecha y ubicación de celdas/atributos.",
+                "Limitación": "No asignar atributos desconocidos por el nombre."
+            },
+            {
+                "Código": "DIAG-04",
+                "Diagnóstico": "Asociación geométrica ambigua",
+                "Componente": "REF",
+                "Condición observable": "Un extremo referencial tiene varios atributos candidatos indistinguibles por proximidad.",
+                "Evidencia necesaria": "Distancias y candidatos de asociación del extremo.",
+                "Limitación": "La ambigüedad es de interpretación, no un error conceptual confirmado."
+            },
+            {
+                "Código": "DIAG-05",
+                "Diagnóstico": "Origen referencial sin marca FK",
+                "Componente": "ATR-FK / REF",
+                "Condición observable": "Existe conexión geométrica completa cuyo atributo origen no aparece marcado como FK.",
+                "Evidencia necesaria": "Conexión y propiedad tipográfica del origen.",
+                "Limitación": "Puede existir una inconsistencia de notación o fallo de reconocimiento."
+            },
+            {
+                "Código": "DIAG-06",
+                "Diagnóstico": "Destino referencial sin marca PK",
+                "Componente": "ATR-PK / REF",
+                "Condición observable": "Existe conexión geométrica completa cuyo atributo destino no está identificado como componente de PK.",
+                "Evidencia necesaria": "Conexión y marca PK del destino.",
+                "Limitación": "No descartar automáticamente llave candidata alterna: no son observables sin más información."
+            },
+            {
+                "Código": "DIAG-07",
+                "Diagnóstico": "Referencia no incorporada al grafo",
+                "Componente": "REF",
+                "Condición observable": "La referencia detectada no satisface las condiciones mínimas para construir una arista entre atributos existentes.",
+                "Evidencia necesaria": "Observación original y causa de exclusión.",
+                "Limitación": "Conservar la evidencia; no confundir ausencia de arista con ausencia de conexión dibujada."
+            }
+        ],
+        "correspondencias": [
+            {
+                "Código": "CORR-01",
+                "Tipo": "Relaciones con coincidencia nominal",
+                "Componente": "REL",
+                "Criterio observable": "Dos relaciones poseen el mismo nombre tras una normalización ortográfica limitada (mayúsculas, espacios y separadores).",
+                "Evidencia necesaria": "Nombres de las relaciones.",
+                "Alcance / limitación": "Correspondencia candidata; la coincidencia nominal no garantiza equivalencia conceptual.",
+                "Ejemplo": "ALUMNO ↔ alumno."
+            },
+            {
+                "Código": "CORR-02",
+                "Tipo": "Relaciones con semejanza semántica",
+                "Componente": "REL",
+                "Criterio observable": "Dos relaciones presentan denominaciones diferentes, pero sus nombres poseen significados semejantes o equivalentes en el contexto analizado.",
+                "Evidencia necesaria": "Nombres de las relaciones, valoración de similitud semántica y evidencias contextuales disponibles.",
+                "Alcance / limitación": "Correspondencia candidata; la semejanza semántica no garantiza por sí sola equivalencia conceptual ni funcional.",
+                "Ejemplo": "ALUMNO ↔ ESTUDIANTE."
+            },
+            {
+                "Código": "CORR-03",
+                "Tipo": "Relaciones con semejanza estructural",
+                "Componente": "REL",
+                "Criterio observable": "Dos relaciones presentan características estructurales semejantes: cantidad de atributos, composición de llaves primarias, participación de llaves foráneas o patrones de conexión.",
+                "Evidencia necesaria": "Propiedades de los vértices, aristas de pertenencia y proyección referencial.",
+                "Alcance / limitación": "Correspondencia candidata; la semejanza estructural no garantiza equivalencia semántica.",
+                "Ejemplo": "Relaciones con llave primaria simple y dos referencias salientes."
+            },
+            {
+                "Código": "CORR-04",
+                "Tipo": "Atributos con coincidencia nominal",
+                "Componente": "ATR-PK / ATR-FK / ATR-NL",
+                "Criterio observable": "Atributos pertenecientes a relaciones candidatas coinciden en su denominación normalizada.",
+                "Evidencia necesaria": "Nombres de atributos, relaciones de pertenencia y participación en llaves.",
+                "Alcance / limitación": "Correspondencia candidata; las diferencias de participación en llaves deben conservarse como evidencia.",
+                "Ejemplo": "fecha ↔ Fecha."
+            },
+            {
+                "Código": "CORR-05",
+                "Tipo": "Atributos con semejanza semántica",
+                "Componente": "ATR-PK / ATR-FK / ATR-NL",
+                "Criterio observable": "Atributos pertenecientes a relaciones candidatas presentan nombres diferentes, pero significados semejantes dentro de su contexto.",
+                "Evidencia necesaria": "Nombres de atributos, relaciones de pertenencia, valoración de similitud semántica y participación en llaves.",
+                "Alcance / limitación": "Correspondencia candidata; la semejanza semántica debe contrastarse con las evidencias estructurales y funcionales disponibles.",
+                "Ejemplo": "correo ↔ email."
+            },
+            {
+                "Código": "CORR-06",
+                "Tipo": "Atributos con participación en llaves semejante",
+                "Componente": "ATR-PK / ATR-FK",
+                "Criterio observable": "Atributos pertenecientes a relaciones candidatas presentan el mismo papel como PK, FK o PK+FK.",
+                "Evidencia necesaria": "Marcas de llaves, relaciones de pertenencia y atributos involucrados.",
+                "Alcance / limitación": "Constituye evidencia estructural complementaria; no implica igualdad conceptual.",
+                "Ejemplo": "id_curso (PK, FK) ↔ id_materia (PK, FK)."
+            },
+            {
+                "Código": "CORR-07",
+                "Tipo": "Dependencias referenciales con patrón correspondiente",
+                "Componente": "REF",
+                "Criterio observable": "Dos dependencias referenciales conectan pares de relaciones candidatas, preservando la dirección entre origen y destino.",
+                "Evidencia necesaria": "Aristas referenciales orientadas y correspondencias candidatas entre relaciones y atributos.",
+                "Alcance / limitación": "Correspondencia candidata; los atributos involucrados pueden diferir en nomenclatura o composición de llaves.",
+                "Ejemplo": "INSCRIPCIÓN → CURSO \n↔ \nCURSADO → MATERIA."
+            },
+            {
+                "Código": "CORR-08",
+                "Tipo": "Dependencias funcionales observables con patrón semejante",
+                "Componente": "FUN",
+                "Criterio observable": "Relaciones candidatas presentan dependencias funcionales derivadas de sus llaves primarias con características estructurales comparables.",
+                "Evidencia necesaria": "Conjuntos determinantes y determinados derivados de las llaves primarias.",
+                "Alcance / limitación": "La semejanza del patrón no garantiza equivalencia funcional ni permite establecer dependencias no observadas.",
+                "Ejemplo": "Llave primaria simple → dos atributos frente a llave primaria simple → dos atributos."
+            }
+        ],
+        "divergencias": [
+            {
+                "Código": "DIV-01",
+                "Tipo": "Diferencia de nomenclatura de relaciones",
+                "Componente": "REL",
+                "Condición observable": "Relaciones candidatas tienen nombres distintos.",
+                "Evidencia necesaria": "Nombres y correspondencia candidata previa.",
+                "Limitación": "No permite afirmar sinonimia ni homonimia sin análisis semántico adicional.",
+                "Ejemplo": "ESTUDIANTE ↔ ALUMNO."
+            },
+            {
+                "Código": "DIV-02",
+                "Tipo": "Diferencia de nomenclatura de atributos",
+                "Componente": "ATR-PK / ATR-FK / ATR-NL",
+                "Condición observable": "Atributos candidatos tienen nombres distintos, incluidas variantes de escritura.",
+                "Evidencia necesaria": "Nombres y asociación candidata de atributos.",
+                "Limitación": "No demuestra por sí sola significado idéntico.",
+                "Ejemplo": "correo ↔ email."
+            },
+            {
+                "Código": "DIV-03",
+                "Tipo": "Diferencia en cantidad de relaciones",
+                "Componente": "REL",
+                "Condición observable": "Los esquemas tienen distinta cantidad de relaciones; puede complementarse con agrupaciones candidatas.",
+                "Evidencia necesaria": "Conteo de nodos REL.",
+                "Limitación": "Diferencia global; no equivale a omisión ni redundancia.",
+                "Ejemplo": "Dos relaciones frente a tres."
+            },
+            {
+                "Código": "DIV-04",
+                "Tipo": "Diferencia en cantidad de atributos",
+                "Componente": "REL",
+                "Condición observable": "Dos relaciones candidatas poseen diferente número de atributos.",
+                "Evidencia necesaria": "Aristas de pertenencia de cada relación.",
+                "Limitación": "No prueba que un atributo esté omitido o sea redundante.",
+                "Ejemplo": "Una relación contiene 4 atributos y otra 5."
+            },
+            {
+                "Código": "DIV-05",
+                "Tipo": "Diferencia de distribución de atributos",
+                "Componente": "REL / ATR-NL",
+                "Condición observable": "Atributos candidatos aparecen asociados a relaciones diferentes en ambos esquemas.",
+                "Evidencia necesaria": "Pertenencia y correspondencias candidatas.",
+                "Limitación": "No confirma violaciones de normalización ni ubicación incorrecta.",
+                "Ejemplo": "fecha en ESTUDIANTE frente a fecha en INSCRIPCIÓN."
+            },
+            {
+                "Código": "DIV-06",
+                "Tipo": "Llave primaria simple frente a compuesta",
+                "Componente": "ATR-PK",
+                "Condición observable": "Relaciones candidatas difieren en el número de componentes de su PK identificada.",
+                "Evidencia necesaria": "Listas PK de ambas relaciones.",
+                "Limitación": "No supone que alguna PK sea errónea.",
+                "Ejemplo": "INSCRIPCIÓN (2) ↔ CURSADO (1)."
+            },
+            {
+                "Código": "DIV-07",
+                "Tipo": "Diferencia de composición de llave primaria",
+                "Componente": "ATR-PK",
+                "Condición observable": "Relaciones candidatas presentan diferentes conjuntos de atributos participantes en PK.",
+                "Evidencia necesaria": "Atributos PK y correspondencias candidatas.",
+                "Limitación": "No puede probar la existencia de otras llaves candidatas válidas.",
+                "Ejemplo": "correo como PK frente a id_alumno como PK."
+            },
+            {
+                "Código": "DIV-08",
+                "Tipo": "Diferente participación conjunta PK-FK",
+                "Componente": "ATR-PK / ATR-FK",
+                "Condición observable": "Un atributo o conjunto asociado participa como PK+FK en un esquema y no en el otro.",
+                "Evidencia necesaria": "Marcas PK y FK de atributos comparados.",
+                "Limitación": "No deducir por ello cardinalidades.",
+                "Ejemplo": "id_curso PK+FK frente a id_materia solo FK."
+            },
+            {
+                "Código": "DIV-09",
+                "Tipo": "Diferencia en cantidad de referencias",
+                "Componente": "REF / REL",
+                "Condición observable": "Relaciones candidatas poseen diferente número de referencias salientes o entrantes.",
+                "Evidencia necesaria": "Conteo por orientación de aristas referenciales.",
+                "Limitación": "No implica relación omitida ni integridad defectuosa.",
+                "Ejemplo": "Dos FK salientes frente a una."
+            },
+            {
+                "Código": "DIV-10",
+                "Tipo": "Diferencia en dirección de referencias",
+                "Componente": "REF",
+                "Condición observable": "Entre relaciones candidatas se observa orientación referencial distinta.",
+                "Evidencia necesaria": "Aristas orientadas y relaciones candidatas.",
+                "Limitación": "No declarar inversión errónea de cardinalidad 1:N.",
+                "Ejemplo": "A→B frente a B→A."
+            },
+            {
+                "Código": "DIV-11",
+                "Tipo": "Diferencia en extremos de referencia",
+                "Componente": "REF / ATR-FK",
+                "Condición observable": "Conexiones candidatas difieren en los atributos de origen o destino referenciados.",
+                "Evidencia necesaria": "Extremos de aristas y roles de atributos.",
+                "Limitación": "No corregir conexiones por semejanza de nombres.",
+                "Ejemplo": "FK hacia atributo PK diferente."
+            },
+            {
+                "Código": "DIV-12",
+                "Tipo": "Referencia directa frente a relación intermedia",
+                "Componente": "REL / REF",
+                "Condición observable": "Un esquema presenta una conexión entre dos relaciones candidatas y el otro una ruta mediante una relación adicional.",
+                "Evidencia necesaria": "Proyección de relaciones y caminos dirigidos.",
+                "Limitación": "No inferir automáticamente 1:N, N:M, redundancia o error.",
+                "Ejemplo": "A→B frente a A→C→B."
+            },
+            {
+                "Código": "DIV-13",
+                "Tipo": "Diferencia de patrón de conectividad",
+                "Componente": "REL / REF",
+                "Condición observable": "Relaciones candidatas presentan distinta vecindad, rutas o multiplicidad de referencias.",
+                "Evidencia necesaria": "Proyecciones dirigidas, aristas y recorridos.",
+                "Limitación": "Evidencia estructural, no prueba de cambio semántico.",
+                "Ejemplo": "Relación con dos vecinas frente a tres."
+            },
+            {
+                "Código": "DIV-14",
+                "Tipo": "Diferencia en determinante de dependencia observable",
+                "Componente": "FUN",
+                "Condición observable": "Relaciones candidatas presentan PK de diferente composición como determinante de Fobs.",
+                "Evidencia necesaria": "PK y Fobs de ambas relaciones.",
+                "Limitación": "No concluye violación de 2FN o 3FN.",
+                "Ejemplo": "{correo,id_curso}→{fecha} vs {id_cursado}→{id_alumno,id_materia,fecha}."
+            },
+            {
+                "Código": "DIV-15",
+                "Tipo": "Diferencia en conjunto determinado observable",
+                "Componente": "FUN",
+                "Condición observable": "Las dependencias derivadas de PK de relaciones candidatas difieren en atributos determinados.",
+                "Evidencia necesaria": "Fobs y atributos no PK de las relaciones.",
+                "Limitación": "No prueba dependencia parcial o transitiva.",
+                "Ejemplo": "K→{a,b} frente a K→{a,b,c}."
+            }
+        ],
+        "sin_correspondencia": [
+            {
+                "Código": "SC-01",
+                "Tipo": "Relación sin correspondencia",
+                "Componente": "REL",
+                "Criterio de identificación": "No se identifica una correspondencia suficientemente sustentada con ninguna relación del otro esquema."
+            },
+            {
+                "Código": "SC-02",
+                "Tipo": "Atributo de llave primaria sin correspondencia",
+                "Componente": "ATR-PK",
+                "Criterio de identificación": "No se identifica un atributo correspondiente en el otro esquema."
+            },
+            {
+                "Código": "SC-03",
+                "Tipo": "Atributo de llave foránea sin correspondencia",
+                "Componente": "ATR-FK",
+                "Criterio de identificación": "No se identifica un atributo correspondiente en el otro esquema."
+            },
+            {
+                "Código": "SC-04",
+                "Tipo": "Atributo no llave sin correspondencia",
+                "Componente": "ATR-NL",
+                "Criterio de identificación": "No se identifica un atributo correspondiente en el otro esquema."
+            },
+            {
+                "Código": "SC-05",
+                "Tipo": "Dependencia referencial sin correspondencia",
+                "Componente": "REF",
+                "Criterio de identificación": "No se identifica una dependencia referencial correspondiente entre los elementos comparados."
+            },
+            {
+                "Código": "SC-06",
+                "Tipo": "Dependencia funcional observable sin correspondencia",
+                "Componente": "FUN",
+                "Criterio de identificación": "No se identifica una dependencia funcional observable correspondiente entre las relaciones comparadas."
+            }
+        ]
+    }
+}

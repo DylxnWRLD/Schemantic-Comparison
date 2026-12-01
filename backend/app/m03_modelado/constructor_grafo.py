@@ -4,12 +4,15 @@ import networkx as nx
 
 from app.m02_extraccion.interpretador_esquema import interpretar_esquema
 
+
 # 1. IDENTIFICADORES
 def id_relacion(pagina: int, nombre: str) -> str:
     return f"p{pagina}:{nombre}"
 
+
 def id_atributo(pagina: int, relacion: str, atributo: str) -> str:
     return f"{id_relacion(pagina, relacion)}.{atributo}"
+
 
 # 2. DIAGNÓSTICOS
 def crear_diagnostico(
@@ -103,6 +106,8 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
                 pagina=pagina,
                 es_pk=atributo["es_pk"],
                 es_fk=atributo["es_fk"],
+                es_cursiva=atributo.get("es_cursiva", False),
+                estado_fk=atributo.get("estado_fk", "sin_evidencia_suficiente"),
             )
 
             # 3.2. Arista de pertenencia
@@ -188,6 +193,7 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
     )
     return grafo
 
+
 # 4. REFERENCIAS COMPUESTAS CANDIDATAS
 def identificar_referencias_compuestas(
     grafo: nx.MultiDiGraph,
@@ -270,6 +276,7 @@ def identificar_referencias_compuestas(
             )
     return candidatas
 
+
 # 5. DEPENDENCIAS FUNCIONALES OBSERVABLES
 def obtener_dependencias_funcionales(
     grafo: nx.MultiDiGraph,
@@ -310,6 +317,7 @@ def obtener_dependencias_funcionales(
             }
         )
     return dependencias
+
 
 # 6. PROYECCIÓN ENTRE RELACIONES
 def construir_proyeccion(
@@ -352,11 +360,14 @@ def construir_proyeccion(
 
     return proyeccion
 
+
 # PRUEBA DEL MÓDULO
 if __name__ == "__main__":
 
     raiz_backend = Path(__file__).resolve().parents[2]
-    ruta_pdf = raiz_backend / "tests" / "EjemploEsquema9.pdf"
+    # Cambia únicamente el nombre del PDF para realizar las pruebas.
+    archivo_pdf = "EjemploEsquema2.pdf"
+    ruta_pdf = raiz_backend / "tests" / archivo_pdf
 
     esquema = interpretar_esquema(ruta_pdf)
     grafo = construir_grafo(esquema)
@@ -377,6 +388,18 @@ if __name__ == "__main__":
     print("\n--- VÉRTICES ---")
     for identificador, datos in grafo.nodes(data=True):
         print(identificador, "|", datos["tipo"])
+
+    print("\n--- PARTICIPACIÓN EN LLAVES (M-03) ---")
+    for identificador, datos in grafo.nodes(data=True):
+        if datos["tipo"] != "atributo":
+            continue
+        print(
+            f"{identificador} | "
+            f"PK={datos['es_pk']} | "
+            f"FK={datos['es_fk']} | "
+            f"cursiva={datos['es_cursiva']} | "
+            f"estado_fk={datos['estado_fk']}"
+        )
 
     print("\n--- ARISTAS ---")
     for origen, destino, datos in grafo.edges(data=True):
