@@ -11,7 +11,6 @@
 }
 
 /* DISTRIBUCIÓN DE LOS ESQUEMAS */
-
 .carga-contenedor {
     display: grid;
 
@@ -39,7 +38,6 @@
 }
 
 /* PANELES DE LOS PDF */
-
 .carga-panel {
     background-color: #ffffff;
     border-radius: 12px;
@@ -77,7 +75,6 @@
 }
 
 /* BOTÓN CENTRAL */
-
 .carga-centro {
     display: flex;
     justify-content: center;
@@ -115,7 +112,6 @@
 }
 
 /* VISTA PREVIA DEL PDF */
-
 .carga-nombre {
     color: #203d62;
     font-size: 13px;
@@ -133,7 +129,6 @@
 }
 
 /* ACCIONES DEL PANEL */
-
 .carga-acciones {
     display: flex;
     justify-content: space-between;
@@ -161,8 +156,43 @@
     line-height: 1;
 }
 
-/* ADAPTACIÓN A PANTALLAS PEQUEÑAS */
 
+/* ESTADO DEL PROCESAMIENTO */
+
+.carga-mensaje-proceso {
+    max-width: 720px;
+    margin: 12px auto 0;
+    padding: 0 20px;
+    text-align: center;
+}
+
+.carga-procesando {
+    color: #203d62;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.carga-error {
+    background-color: #fff1f1;
+    color: #a12626;
+    border: 1px solid #e8b6b6;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.carga-procesar:disabled {
+    cursor: not-allowed;
+}
+
+.carga-procesar[aria-busy="true"] {
+    opacity: 0.75;
+    cursor: progress;
+}
+
+
+/* ADAPTACIÓN A PANTALLAS PEQUEÑAS */
 @media (max-width: 850px) {
 
     .pantalla-carga {

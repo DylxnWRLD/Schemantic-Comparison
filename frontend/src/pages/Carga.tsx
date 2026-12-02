@@ -1,236 +1,288 @@
 
 import { useEffect, useRef, useState } from "react";
+
 import VisorPDF from "../components/VisorPDF";
 import "../styles/Carga.css";
 
-// Datos que recibimos desde App.tsx
 type CargaProps = {
-    archivoA: File | null;
-    archivoB: File | null;
-    setArchivoA: (archivo: File | null) => void;
-    setArchivoB: (archivo: File | null) => void;
+  archivoA: File | null;
+  archivoB: File | null;
+  setArchivoA: (archivo: File | null) => void;
+  setArchivoB: (archivo: File | null) => void;
+  procesarEsquemas: () => Promise<void>;
+  procesando: boolean;
+  error: string | null;
 };
 
 function Carga({
-    archivoA,
-    archivoB,
-    setArchivoA,
-    setArchivoB,
+  archivoA,
+  archivoB,
+  setArchivoA,
+  setArchivoB,
+  procesarEsquemas,
+  procesando,
+  error,
 }: CargaProps) {
-    const [urlA, setUrlA] = useState<string | null>(null);
-    const [urlB, setUrlB] = useState<string | null>(null);
+  // Direcciones temporales para visualizar los documentos.
+  const [urlA, setUrlA] = useState<string | null>(null);
+  const [urlB, setUrlB] = useState<string | null>(null);
 
-    const [visorAbierto, setVisorAbierto] =
-        useState<"A" | "B" | null>(null);
+  // Controla el documento que se encuentra ampliado.
+  const [visorAbierto, setVisorAbierto] = useState<"A" | "B" | null>(
+    null
+  );
 
-    const inputA = useRef<HTMLInputElement>(null);
-    const inputB = useRef<HTMLInputElement>(null);
+  // Referencias a los selectores de archivos.
+  const inputA = useRef<HTMLInputElement>(null);
+  const inputB = useRef<HTMLInputElement>(null);
 
-    // Crear y liberar la dirección temporal del PDF A
-    useEffect(() => {
-        if (!archivoA) {
-            setUrlA(null);
-            return;
-        }
-
-        const url = URL.createObjectURL(archivoA);
-        setUrlA(url);
-
-        return () => URL.revokeObjectURL(url);
-    }, [archivoA]);
-
-    // Crear y liberar la dirección temporal del PDF B
-    useEffect(() => {
-        if (!archivoB) {
-            setUrlB(null);
-            return;
-        }
-
-        const url = URL.createObjectURL(archivoB);
-        setUrlB(url);
-
-        return () => URL.revokeObjectURL(url);
-    }, [archivoB]);
-
-    function seleccionarArchivo(
-        archivo: File | undefined,
-        esquema: "A" | "B"
-    ) {
-        if (!archivo) return;
-
-        if (
-            archivo.type !== "application/pdf" &&
-            !archivo.name.toLowerCase().endsWith(".pdf")
-        ) {
-            alert("Selecciona un archivo PDF.");
-            return;
-        }
-
-        if (esquema === "A") {
-            setArchivoA(archivo);
-        } else {
-            setArchivoB(archivo);
-        }
+  // Preparar la vista previa del esquema A.
+  useEffect(() => {
+    if (!archivoA) {
+      setUrlA(null);
+      return;
     }
 
-    function procesarEsquemas() {
-        if (!archivoA || !archivoB) return;
+    const url = URL.createObjectURL(archivoA);
+    setUrlA(url);
 
-        alert(
-            "Los archivos están listos. La conexión con FastAPI se implementará posteriormente."
-        );
+    return () => URL.revokeObjectURL(url);
+  }, [archivoA]);
+
+  // Preparar la vista previa del esquema B.
+  useEffect(() => {
+    if (!archivoB) {
+      setUrlB(null);
+      return;
     }
 
-    return (
-        <div className="pantalla-carga">
-            <div className="carga-contenedor">
+    const url = URL.createObjectURL(archivoB);
+    setUrlB(url);
 
-                {/* ESQUEMA A */}
-                <section className="carga-columna">
-                    <h2>Carga el archivo PDF del esquema A:</h2>
+    return () => URL.revokeObjectURL(url);
+  }, [archivoB]);
 
-                    <div className="carga-panel">
-                        <input
-                            ref={inputA}
-                            type="file"
-                            accept=".pdf,application/pdf"
-                            className="carga-input-oculto"
-                            onChange={(evento) =>
-                                seleccionarArchivo(evento.target.files?.[0], "A")
-                            }
-                        />
+  // Validar el archivo seleccionado.
+  function seleccionarArchivo(
+    archivo: File | undefined,
+    esquema: "A" | "B"
+  ) {
+    if (!archivo || procesando) {
+      return;
+    }
 
-                        {urlA ? (
-                            <>
-                                <p className="carga-nombre">
-                                    PDF cargado: {archivoA?.name}
-                                </p>
+    const esPdf =
+      archivo.type === "application/pdf" ||
+      archivo.name.toLowerCase().endsWith(".pdf");
 
-                                <iframe
-                                    title="Vista previa del esquema A"
-                                    src={urlA}
-                                    className="carga-visor"
-                                />
+    if (!esPdf) {
+      alert("Selecciona un archivo PDF.");
+      return;
+    }
 
-                                <div className="carga-acciones">
-                                    <button
-                                        type="button"
-                                        onClick={() => inputA.current?.click()}
-                                    >
-                                        Cambiar archivo
-                                    </button>
+    if (esquema === "A") {
+      setArchivoA(archivo);
+    } else {
+      setArchivoB(archivo);
+    }
+  }
 
-                                    <button
-                                        type="button"
-                                        className="carga-ampliar"
-                                        onClick={() => setVisorAbierto("A")}
-                                        aria-label="Ampliar esquema A"
-                                    >
-                                        ⛶
-                                    </button>
-                                </div>
-                            </>
-                        ) : (
-                            <button
-                                type="button"
-                                className="carga-seleccionar"
-                                onClick={() => inputA.current?.click()}
-                            >
-                                Seleccionar archivo
-                            </button>
-                        )}
-                    </div>
-                </section>
+  return (
+    <div className="pantalla-carga">
+      <div className="carga-contenedor">
 
-                {/* BOTÓN CENTRAL */}
-                <div className="carga-centro">
-                    <button
-                        type="button"
-                        className="carga-procesar"
-                        onClick={procesarEsquemas}
-                        disabled={!archivoA || !archivoB}
-                    >
-                        Procesar
-                        <span>esquemas</span>
-                    </button>
+        {/* ESQUEMA A */}
+        <section className="carga-columna">
+          <h2>Carga el archivo PDF del esquema A:</h2>
+
+          <div className="carga-panel">
+            <input
+              ref={inputA}
+              type="file"
+              accept=".pdf,application/pdf"
+              className="carga-input-oculto"
+              disabled={procesando}
+              onChange={(evento) => {
+                seleccionarArchivo(
+                  evento.target.files?.[0],
+                  "A"
+                );
+
+                // Permite volver a seleccionar el mismo archivo.
+                evento.target.value = "";
+              }}
+            />
+
+            {urlA ? (
+              <>
+                <p className="carga-nombre">
+                  PDF cargado: {archivoA?.name}
+                </p>
+
+                <iframe
+                  title="Vista previa del esquema A"
+                  src={urlA}
+                  className="carga-visor"
+                />
+
+                <div className="carga-acciones">
+                  <button
+                    type="button"
+                    onClick={() => inputA.current?.click()}
+                    disabled={procesando}
+                  >
+                    Cambiar archivo
+                  </button>
+
+                  <button
+                    type="button"
+                    className="carga-ampliar"
+                    onClick={() => setVisorAbierto("A")}
+                    aria-label="Ampliar esquema A"
+                  >
+                    ⛶
+                  </button>
                 </div>
-
-                {/* ESQUEMA B */}
-                <section className="carga-columna">
-                    <h2>Carga el archivo PDF del esquema B:</h2>
-
-                    <div className="carga-panel">
-                        <input
-                            ref={inputB}
-                            type="file"
-                            accept=".pdf,application/pdf"
-                            className="carga-input-oculto"
-                            onChange={(evento) =>
-                                seleccionarArchivo(evento.target.files?.[0], "B")
-                            }
-                        />
-
-                        {urlB ? (
-                            <>
-                                <p className="carga-nombre">
-                                    PDF cargado: {archivoB?.name}
-                                </p>
-
-                                <iframe
-                                    title="Vista previa del esquema B"
-                                    src={urlB}
-                                    className="carga-visor"
-                                />
-
-                                <div className="carga-acciones">
-                                    <button
-                                        type="button"
-                                        onClick={() => inputB.current?.click()}
-                                    >
-                                        Cambiar archivo
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        className="carga-ampliar"
-                                        onClick={() => setVisorAbierto("B")}
-                                        aria-label="Ampliar esquema B"
-                                    >
-                                        ⛶
-                                    </button>
-                                </div>
-                            </>
-                        ) : (
-                            <button
-                                type="button"
-                                className="carga-seleccionar"
-                                onClick={() => inputB.current?.click()}
-                            >
-                                Seleccionar archivo
-                            </button>
-                        )}
-                    </div>
-                </section>
-            </div>
-
-            {/* VISOR AMPLIADO */}
-            {visorAbierto === "A" && urlA && (
-                <VisorPDF
-                    url={urlA}
-                    nombre={archivoA?.name ?? "Esquema A"}
-                    cerrar={() => setVisorAbierto(null)}
-                />
+              </>
+            ) : (
+              <button
+                type="button"
+                className="carga-seleccionar"
+                onClick={() => inputA.current?.click()}
+                disabled={procesando}
+              >
+                Seleccionar archivo
+              </button>
             )}
+          </div>
+        </section>
 
-            {visorAbierto === "B" && urlB && (
-                <VisorPDF
-                    url={urlB}
-                    nombre={archivoB?.name ?? "Esquema B"}
-                    cerrar={() => setVisorAbierto(null)}
-                />
+        {/* BOTÓN CENTRAL */}
+        <div className="carga-centro">
+          <button
+            type="button"
+            className="carga-procesar"
+            onClick={() => void procesarEsquemas()}
+            disabled={!archivoA || !archivoB || procesando}
+            aria-busy={procesando}
+          >
+            {procesando ? (
+              <>
+                Procesando
+                <span>esquemas...</span>
+              </>
+            ) : (
+              <>
+                Procesar
+                <span>esquemas</span>
+              </>
             )}
+          </button>
         </div>
-    );
+
+        {/* ESQUEMA B */}
+        <section className="carga-columna">
+          <h2>Carga el archivo PDF del esquema B:</h2>
+
+          <div className="carga-panel">
+            <input
+              ref={inputB}
+              type="file"
+              accept=".pdf,application/pdf"
+              className="carga-input-oculto"
+              disabled={procesando}
+              onChange={(evento) => {
+                seleccionarArchivo(
+                  evento.target.files?.[0],
+                  "B"
+                );
+
+                evento.target.value = "";
+              }}
+            />
+
+            {urlB ? (
+              <>
+                <p className="carga-nombre">
+                  PDF cargado: {archivoB?.name}
+                </p>
+
+                <iframe
+                  title="Vista previa del esquema B"
+                  src={urlB}
+                  className="carga-visor"
+                />
+
+                <div className="carga-acciones">
+                  <button
+                    type="button"
+                    onClick={() => inputB.current?.click()}
+                    disabled={procesando}
+                  >
+                    Cambiar archivo
+                  </button>
+
+                  <button
+                    type="button"
+                    className="carga-ampliar"
+                    onClick={() => setVisorAbierto("B")}
+                    aria-label="Ampliar esquema B"
+                  >
+                    ⛶
+                  </button>
+                </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="carga-seleccionar"
+                onClick={() => inputB.current?.click()}
+                disabled={procesando}
+              >
+                Seleccionar archivo
+              </button>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* ESTADO DE LA PETICIÓN */}
+      <div
+        className="carga-mensaje-proceso"
+        role={error ? "alert" : "status"}
+        aria-live="polite"
+      >
+        {procesando && (
+          <p className="carga-procesando">
+            Extrayendo los elementos de ambos esquemas...
+          </p>
+        )}
+
+        {error && (
+          <p className="carga-error">
+            {error}
+          </p>
+        )}
+      </div>
+
+      {/* VISORES AMPLIADOS */}
+      {visorAbierto === "A" && urlA && (
+        <VisorPDF
+          url={urlA}
+          nombre={archivoA?.name ?? "Esquema A"}
+          cerrar={() => setVisorAbierto(null)}
+        />
+      )}
+
+      {visorAbierto === "B" && urlB && (
+        <VisorPDF
+          url={urlB}
+          nombre={archivoB?.name ?? "Esquema B"}
+          cerrar={() => setVisorAbierto(null)}
+        />
+      )}
+    </div>
+  );
 }
 
 export default Carga;

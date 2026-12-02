@@ -1,11 +1,18 @@
+/* BARRA SUPERIOR */
+
 .navbar {
     display: flex;
     align-items: center;
     justify-content: center;
+
     position: relative;
+    width: 100%;
+    height: 65px;
+
     background-color: #203d62;
-    min-height: 65px;
 }
+
+/* TÍTULO DEL SISTEMA */
 
 .navbar-titulo {
     color: #ffffff;
@@ -14,42 +21,80 @@
     text-align: center;
 }
 
+/* INDICADOR DE UBICACIÓN */
+
 .navbar-indicador {
     position: absolute;
-    right: 0;
     top: 0;
-    height: 100%;
-    min-width: 150px;
-    padding: 0 20px;
+    right: 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
+    height: 100%;
+    width: 160px;
+
     background-color: #2868d6;
     color: #ffffff;
     font-size: 15px;
-    font-weight: 500;
 
     cursor: default;
     user-select: none;
 }
 
+/* BOTÓN PARA REGRESAR */
+
+.navbar-volver {
+    position: absolute;
+    top: 50%;
+    left: 18px;
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    background-color: #ffffff;
+    color: #203d62;
+    border: none;
+    border-radius: 50%;
+
+    cursor: pointer;
+}
+
+.navbar-volver:hover {
+    background-color: #dce8f8;
+}
+
+.navbar-volver:focus-visible {
+    outline: 3px solid #8fb9f5;
+    outline-offset: 2px;
+}
+
+/* ADAPTACIÓN A PANTALLAS PEQUEÑAS */
+
 @media (max-width: 700px) {
     .navbar {
-        justify-content: flex-start;
-        padding: 12px;
+        justify-content: center;
+        padding: 0 120px 0 55px;
     }
 
     .navbar-titulo {
-        max-width: calc(100% - 115px);
         font-size: 12px;
-        text-align: left;
     }
 
     .navbar-indicador {
-        min-width: 110px;
-        padding: 0 10px;
+        width: 105px;
         font-size: 13px;
+    }
+
+    .navbar-volver {
+        left: 8px;
+        width: 36px;
+        height: 36px;
     }
 }
