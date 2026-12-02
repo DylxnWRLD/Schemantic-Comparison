@@ -524,8 +524,8 @@ if __name__ == "__main__":
     from app.m04_comparacion.comparacion_dependencias import comparar_dependencias
 
     raiz = Path(__file__).resolve().parents[2]
-    archivo_a = "EjemploEsquema9.pdf"  # Cambia solo estos nombres.
-    archivo_b = "EjemploEsquema10.pdf"
+    archivo_a = "comparacion_esquema1.pdf"  # Cambia solo estos nombres.
+    archivo_b = "comparacion_esquema2.pdf"
     rutas = [raiz / "tests" / nombre for nombre in (archivo_a, archivo_b)]
     for ruta in rutas:
         if not ruta.is_file():
