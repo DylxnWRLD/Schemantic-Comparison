@@ -15,6 +15,7 @@ export type AtributoVisual = {
     es_pk: boolean;
     es_fk: boolean;
     es_cursiva: boolean;
+    resaltado?: boolean;
 };
 
 // Datos que recibe el componente.
@@ -22,6 +23,7 @@ export type DatosRelacionVisual = {
     [key: string]: unknown;
     nombre: string;
     atributos: AtributoVisual[];
+    resaltado?: boolean;
 };
 
 // Tipo del nodo personalizado de React Flow.
@@ -35,7 +37,7 @@ function RelacionNodo({
 }: NodeProps<NodoRelacionVisual>) {
 
     return (
-        <div className="relacion-nodo">
+        <div className={"relacion-nodo" + (data.resaltado ? " relacion-resaltada" : "")}>
 
             {/* NOMBRE DE LA RELACIÓN */}
             <div className="relacion-nodo-nombre">
@@ -47,7 +49,7 @@ function RelacionNodo({
 
                 {data.atributos.map((atributo) => (
                     <div
-                        className="relacion-nodo-atributo"
+                        className={"relacion-nodo-atributo" + (atributo.resaltado ? " atributo-resaltado" : "")}
                         key={atributo.id}
                     >
 

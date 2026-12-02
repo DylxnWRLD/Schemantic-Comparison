@@ -1,0 +1,86 @@
+/* CONTENEDOR DEL ESQUEMA RECONSTRUIDO */
+.esquema-reconstruido {
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+
+    position: relative;
+    overflow: hidden;
+
+    background-color: #ffffff;
+    border: 1px solid #d4dde8;
+}
+
+/* MENSAJE CUANDO NO HAY RELACIONES */
+.esquema-reconstruido-vacio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+
+    padding: 24px;
+    color: #64748b;
+    text-align: center;
+}
+
+/* ELIMINAR DECORACIÓN DE NODOS PERSONALIZADOS */
+.esquema-reconstruido .react-flow__node-relacion {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+
+/* CONFIGURACIÓN VISUAL DE LAS REFERENCIAS */
+.esquema-reconstruido {
+    --color-referencia: #00875A;
+}
+
+/* LÍNEAS DE DEPENDENCIA REFERENCIAL */
+.esquema-reconstruido .react-flow__edge.arista-referencial .react-flow__edge-path {
+    stroke: var(--color-referencia);
+    stroke-width: 1.5;
+    stroke-dasharray: none;
+}
+
+/* CONTROLES DE ZOOM */
+.esquema-reconstruido .react-flow__controls {
+    border: 1px solid #d4dde8;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.esquema-reconstruido .react-flow__controls-button {
+    background-color: #ffffff;
+    color: #203d62;
+}
+
+.esquema-reconstruido .react-flow__controls-button:hover {
+    background-color: #e3eaf3;
+}
+
+/* FORZAR APARIENCIA CLARA EN REACT FLOW */
+
+.esquema-reconstruido .react-flow {
+    background-color: #ffffff !important;
+    color: #222222;
+    --xy-background-color: #ffffff;
+    --xy-node-color: #222222;
+}
+
+.esquema-reconstruido .react-flow__renderer {
+    background-color: #ffffff;
+}
+
+.esquema-reconstruido .react-flow__background {
+    background-color: #ffffff;
+}
+
+/* Referencia seleccionada desde Resultados */
+.esquema-reconstruido .react-flow__edge.arista-referencial.arista-resaltada .react-flow__edge-path {
+    stroke: #b45309;
+    stroke-width: 4;
+}

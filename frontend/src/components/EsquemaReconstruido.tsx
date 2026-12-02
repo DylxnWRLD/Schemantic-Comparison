@@ -32,14 +32,22 @@ const tiposNodo = {
 
 type EsquemaReconstruidoProps = {
     grafo: GrafoSerializado;
+    elementoResaltado?: string | null;
 };
 
 function EsquemaReconstruido({
     grafo,
+    elementoResaltado = null,
 }: EsquemaReconstruidoProps) {
 
     // Preparar la representación visual a partir de M-03.
     const { nodosVisuales, aristasVisuales } = useMemo(() => {
+
+        // Una referencia se identifica por sus extremos y su clave.
+        const referenciaSeleccionada = grafo.edges.find(
+            (arista) => arista.tipo === "dependencia_referencial" &&
+                `${arista.source}->${arista.target}#${arista.key}` === elementoResaltado
+        );
 
         // 1. Separar los vértices por tipo.
         const relaciones = grafo.nodes.filter(
@@ -89,6 +97,9 @@ function EsquemaReconstruido({
                 es_pk: atributo.es_pk,
                 es_fk: atributo.es_fk,
                 es_cursiva: atributo.es_cursiva,
+                resaltado: atributo.id === elementoResaltado ||
+                    atributo.id === referenciaSeleccionada?.source ||
+                    atributo.id === referenciaSeleccionada?.target,
             });
         }
 
@@ -132,6 +143,7 @@ function EsquemaReconstruido({
 
                     data: {
                         nombre: relacion.nombre,
+                        resaltado: relacion.id === elementoResaltado,
                         atributos:
                             atributosPorRelacion.get(relacion.id) ?? [],
                     },
@@ -181,11 +193,13 @@ function EsquemaReconstruido({
 
                 type: "smoothstep",
 
-                className: "arista-referencial",
+                className: "arista-referencial" +
+                    (arista === referenciaSeleccionada ? " arista-resaltada" : ""),
+                zIndex: arista === referenciaSeleccionada ? 2 : 0,
 
                 markerEnd: {
                     type: MarkerType.ArrowClosed,
-                    color: "var(--color-referencia)",
+                    color: arista === referenciaSeleccionada ? "#b45309" : "var(--color-referencia)",
                 },
 
                 selectable: false,
@@ -197,7 +211,7 @@ function EsquemaReconstruido({
             aristasVisuales,
         };
 
-    }, [grafo]);
+    }, [grafo, elementoResaltado]);
 
     return (
         <div className="esquema-reconstruido">
