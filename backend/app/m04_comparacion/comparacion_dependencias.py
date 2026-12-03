@@ -347,8 +347,8 @@ if __name__ == "__main__":
 
     raiz = Path(__file__).resolve().parents[2]
     # Cambia únicamente estos dos nombres de archivos PDF en backend/tests/.
-    archivo_a = "EjemploEsquema.pdf"
-    archivo_b = "EjemploEsquema2.pdf"
+    archivo_a = "comparacion_esquema1.pdf"
+    archivo_b = "comparacion_esquema2.pdf"
     rutas = [raiz / "tests" / n for n in (archivo_a, archivo_b)]
     for ruta in rutas:
         if not ruta.is_file():
