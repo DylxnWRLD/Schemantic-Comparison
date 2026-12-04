@@ -105,3 +105,35 @@ def extraer_esquemas(
     finally:
         archivoA.file.close()
         archivoB.file.close()
+
+
+@router.post("/extraer/progreso")
+async def extraer_con_progreso(
+    archivoA: UploadFile = File(...),
+    archivoB: UploadFile = File(...),
+):
+    """Envía estados reales de interpretación y construcción de cada esquema."""
+    from app.m06_coordinacion.coordinador import coordinar_extraccion_progreso
+    from app.api.progreso_stream import flujo_progreso
+
+    async def pasos():
+        try:
+            with tempfile.TemporaryDirectory() as directorio:
+                carpeta = Path(directorio)
+                ruta_a, ruta_b = carpeta / "esquema_A.pdf", carpeta / "esquema_B.pdf"
+                yield {"tipo": "inicio", "paso": "validar_archivos"}
+                guardar_pdf(archivoA, ruta_a)
+                guardar_pdf(archivoB, ruta_b)
+                yield {"tipo": "completado", "paso": "validar_archivos"}
+                async for evento in coordinar_extraccion_progreso(
+                    ruta_a,
+                    ruta_b,
+                    Path(archivoA.filename or "esquemaA.pdf").name,
+                    Path(archivoB.filename or "esquemaB.pdf").name,
+                ):
+                    yield evento
+        finally:
+            archivoA.file.close()
+            archivoB.file.close()
+
+    return flujo_progreso(pasos(), "Ocurrió un error durante la extracción.")
