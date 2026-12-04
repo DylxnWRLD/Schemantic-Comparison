@@ -1,10 +1,10 @@
+
 import type { ResultadoComparacion } from "../../types/comparacion";
 import type { GrafoSerializado } from "../../types/grafo";
 import type { ComponenteVista, RegistroVista } from "./types";
-import { esObjeto, obtenerDependenciasFUN } from "./formatoElementos";
 
-// Identifica el componente para aplicar filtros visuales.
-// No realiza clasificación semántica.
+// Normaliza el nombre del componente únicamente
+// para el filtrado y la presentación.
 function normalizarComponente(valor: string): ComponenteVista {
     const texto = valor.trim().toUpperCase();
 
@@ -36,16 +36,22 @@ function normalizarComponente(valor: string): ComponenteVista {
 
     if (
         texto === "FUN" ||
-        texto.includes("DEPENDENCIA FUNCIONAL") ||
-        texto.includes("DEPENDENCIAS FUNCIONALES")
+        texto.includes("DEPENDENCIA FUNCIONAL")
     ) {
         return "FUN";
     }
 
     return "OTRO";
 }
-// Transforma R_comp en registros visuales.
-// No selecciona nuevas correspondencias.
+
+/*
+ * Convierte los resultados estructurados de R_comp
+ * al formato requerido por la interfaz.
+ *
+ * No crea correspondencias ni divergencias nuevas.
+ * No modifica las clasificaciones originales.
+ * No genera explicaciones de M-05.
+ */
 export function obtenerRegistros(
     comparacion: ResultadoComparacion | null
 ): RegistroVista[] {
@@ -55,54 +61,65 @@ export function obtenerRegistros(
 
     const registros: RegistroVista[] = [];
 
-    // 1 y 2. Hallazgos clasificados por M-04.
-    const taxonomia = comparacion.clasificaciones_taxonomia;
-    const fuentesClasificadas = [
-        { categoria: "Correspondencias" as const, datos: taxonomia.correspondencias },
-        { categoria: "Divergencias" as const, datos: taxonomia.divergencias },
-        { categoria: "Sin correspondencia" as const, datos: taxonomia.sin_correspondencia },
+    // ==========================================
+    // 1. CORRESPONDENCIAS CONSOLIDADAS: C_cons
+    // ==========================================
+
+    const fuentesCorrespondencias = [
+        {
+            componente: "REL" as const,
+            datos: comparacion.C_cons.relaciones,
+        },
+        {
+            componente: "ATR" as const,
+            datos: comparacion.C_cons.atributos,
+        },
+        {
+            componente: "REF" as const,
+            datos: comparacion.C_cons.referencias,
+        },
     ];
 
-    for (const fuente of fuentesClasificadas) {
-        fuente.datos.forEach((hallazgo, indice) => {
-            let evidencia: unknown = hallazgo.evidencia;
-
-            // Recuperar evidencia funcional original si la clasificación
-            // no contiene directamente las dos dependencias.
-            if (normalizarComponente(hallazgo.componente) === "FUN" &&
-                !obtenerDependenciasFUN(evidencia)) {
-                const fase5 = comparacion.E_comp.dependencias_fase5;
-                const funcionales = fase5.funcionales;
-                if (esObjeto(funcionales) && Array.isArray(funcionales.parejas_evaluadas)) {
-                    const pareja = funcionales.parejas_evaluadas.find(
-                        (valor: unknown) => esObjeto(valor) &&
-                            valor.relacion_a === hallazgo.elemento_a &&
-                            valor.relacion_b === hallazgo.elemento_b &&
-                            valor.estado === "evidencia_funcional_comparada"
-                    );
-                    if (obtenerDependenciasFUN(pareja)) evidencia = pareja;
-                }
-            }
-
+    for (const fuente of fuentesCorrespondencias) {
+        fuente.datos.forEach((correspondencia, indice) => {
             registros.push({
-                id: `T-${fuente.categoria}-${hallazgo.codigo}-${indice}`,
-                categoria: fuente.categoria,
-                componente: normalizarComponente(hallazgo.componente),
-                elementoA: hallazgo.elemento_a ?? null,
-                elementoB: hallazgo.elemento_b ?? null,
-                detalle: hallazgo.codigo,
-                estado: hallazgo.estado ?? null,
-                evidencia,
+                id: `C-${fuente.componente}-${indice}`,
+                categoria: "Correspondencias",
+                componente: fuente.componente,
+                elementoA: correspondencia.elemento_a ?? null,
+                elementoB: correspondencia.elemento_b ?? null,
+                detalle: null,
+                estado: correspondencia.estado ?? null,
+                evidencia: correspondencia.evidencias,
             });
         });
     }
 
-    // 3. Sin correspondencia consolidada: SC
-    // Mantener separados los elementos de A y B.
+    // ==========================================
+    // 2. DIVERGENCIAS CONSOLIDADAS: D_cons
+    // ==========================================
+
+    comparacion.D_cons.forEach((divergencia, indice) => {
+        registros.push({
+            id: `D-${indice}`,
+            categoria: "Divergencias",
+            componente: normalizarComponente(
+                divergencia.componente
+            ),
+            elementoA: divergencia.elemento_a ?? null,
+            elementoB: divergencia.elemento_b ?? null,
+            detalle: divergencia.tipo ?? null,
+            estado: null,
+            evidencia: divergencia.evidencia,
+        });
+    });
+
+    // ==========================================
+    // 3. SIN CORRESPONDENCIA CONSOLIDADA: SC
+    // ==========================================
 
     comparacion.SC.sin_correspondencia_consolidada_a.forEach(
         (elemento, indice) => {
-            if (taxonomia.sin_correspondencia.some((h) => h.elemento_a === elemento)) return;
             registros.push({
                 id: `SC-A-${indice}`,
                 categoria: "Sin correspondencia",
@@ -110,14 +127,13 @@ export function obtenerRegistros(
                 elementoA: elemento,
                 elementoB: null,
                 detalle: null,
-                estado: "Sin correspondencia consolidada (sin clasificación)",
+                estado: "Sin correspondencia consolidada",
             });
         }
     );
 
     comparacion.SC.sin_correspondencia_consolidada_b.forEach(
         (elemento, indice) => {
-            if (taxonomia.sin_correspondencia.some((h) => h.elemento_b === elemento)) return;
             registros.push({
                 id: `SC-B-${indice}`,
                 categoria: "Sin correspondencia",
@@ -125,12 +141,14 @@ export function obtenerRegistros(
                 elementoA: null,
                 elementoB: elemento,
                 detalle: null,
-                estado: "Sin correspondencia consolidada (sin clasificación)",
+                estado: "Sin correspondencia consolidada",
             });
         }
     );
 
-    // 4. Correspondencias candidatas inciertas: I_comp
+    // ==========================================
+    // 4. ASOCIACIONES INCIERTAS: I_comp
+    // ==========================================
 
     const fuentesInciertas = [
         {
@@ -153,20 +171,52 @@ export function obtenerRegistros(
                 elementoB: incierta.elemento_b ?? null,
                 detalle: null,
                 estado: incierta.estado ?? null,
+                evidencia: incierta.evidencias,
             });
         });
     }
 
+    const taxonomia = comparacion.clasificaciones_taxonomia;
+
+    for (const registro of registros) {
+        const hallazgos =
+            registro.categoria === "Correspondencias"
+                ? taxonomia.correspondencias
+                : registro.categoria === "Divergencias"
+                    ? taxonomia.divergencias
+                    : registro.categoria === "Sin correspondencia"
+                        ? taxonomia.sin_correspondencia
+                        : [];
+
+        registro.clasificaciones = hallazgos
+            .filter(
+                (hallazgo) =>
+                    hallazgo.elemento_a === registro.elementoA &&
+                    hallazgo.elemento_b === registro.elementoB
+            )
+            .map((hallazgo) => ({
+                codigo: hallazgo.codigo,
+                nombre: hallazgo.clasificacion,
+            }));
+    }
+
+
     return registros;
 }
 
-// Identifica el tipo de nodo dentro de los grafos
-// para filtrar los elementos de SC.
+// ==========================================
+// IDENTIFICACIÓN VISUAL DE COMPONENTES
+// ==========================================
+
+// Se utiliza especialmente para identificar
+// relaciones y atributos provenientes de SC.
 function componenteDeElemento(
     elemento: string,
     grafo: GrafoSerializado | null
 ): ComponenteVista {
-    const nodo = grafo?.nodes.find((n) => n.id === elemento);
+    const nodo = grafo?.nodes.find(
+        (n) => n.id === elemento
+    );
 
     if (nodo?.tipo === "relacion") {
         return "REL";
@@ -179,9 +229,33 @@ function componenteDeElemento(
     return "OTRO";
 }
 
-export function componenteVisible(registro: RegistroVista, grafoA: GrafoSerializado | null, grafoB: GrafoSerializado | null): ComponenteVista {
-    if (registro.categoria !== "Sin correspondencia" || registro.componente !== "OTRO") return registro.componente;
-    if (registro.elementoA) return componenteDeElemento(registro.elementoA, grafoA);
-    if (registro.elementoB) return componenteDeElemento(registro.elementoB, grafoB);
+// Determina qué componente debe mostrar el filtro.
+// No modifica los datos originales de R_comp.
+export function componenteVisible(
+    registro: RegistroVista,
+    grafoA: GrafoSerializado | null,
+    grafoB: GrafoSerializado | null
+): ComponenteVista {
+    if (
+        registro.categoria !== "Sin correspondencia" ||
+        registro.componente !== "OTRO"
+    ) {
+        return registro.componente;
+    }
+
+    if (registro.elementoA) {
+        return componenteDeElemento(
+            registro.elementoA,
+            grafoA
+        );
+    }
+
+    if (registro.elementoB) {
+        return componenteDeElemento(
+            registro.elementoB,
+            grafoB
+        );
+    }
+
     return registro.componente;
 }

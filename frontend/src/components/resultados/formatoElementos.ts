@@ -143,3 +143,66 @@ export function obtenerDependenciasFUN(evidencia: unknown): {
         b: dependenciaB,
     };
 }
+
+
+export type DetalleReferencia = {
+    resumen: string;
+    relacionOrigen: string;
+    atributoOrigen: string;
+    relacionDestino: string;
+    atributoDestino: string;
+};
+
+export function obtenerDetalleReferencia(
+    identificador: string | null,
+    grafo: GrafoSerializado | null
+): DetalleReferencia | null {
+    if (!identificador || !grafo) return null;
+    const grafoValido = grafo;
+
+    const arista = grafo.edges.find(
+        (arista) =>
+            arista.tipo === "dependencia_referencial" &&
+            `${arista.source}->${arista.target}#${arista.key}` === identificador
+    );
+
+    if (!arista) return null;
+
+    function obtenerExtremo(id: string) {
+        const nodo = grafoValido.nodes.find((n) => n.id === id);
+
+        if (
+            !nodo ||
+            nodo.tipo !== "atributo" ||
+            typeof nodo.nombre !== "string" ||
+            typeof nodo.relacion !== "string"
+        ) {
+            return null;
+        }
+
+        const relacion = grafoValido.nodes.find(
+            (n) => n.id === nodo.relacion
+        );
+
+        return {
+            relacion:
+                relacion && typeof relacion.nombre === "string"
+                    ? relacion.nombre
+                    : nodo.relacion,
+            atributo: nodo.nombre,
+        };
+    }
+
+    const origen = obtenerExtremo(arista.source);
+    const destino = obtenerExtremo(arista.target);
+
+    if (!origen || !destino) return null;
+
+    return {
+        resumen: nombreReferenciaVisible(identificador, grafo),
+        relacionOrigen: origen.relacion,
+        atributoOrigen: origen.atributo,
+        relacionDestino: destino.relacion,
+        atributoDestino: destino.atributo,
+    };
+}
