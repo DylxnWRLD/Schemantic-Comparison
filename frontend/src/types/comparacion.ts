@@ -87,6 +87,22 @@ export type ClasificacionesTaxonomia = {
 };
 
 // Estructura completa de R_comp.
+export type ExplicacionEspecifica = {
+    codigo: string;
+    identificador: string;
+    elemento_a: string | null;
+    elemento_b: string | null;
+    texto: string;
+    evidencia: Evidencias;
+    limitacion?: string | null;
+    estado_seleccion?: string;
+};
+
+export type RetroalimentacionEspecifica = {
+    explicaciones: ExplicacionEspecifica[];
+    pendientes: Array<Record<string, unknown>>;
+};
+
 export type ResultadoComparacion = {
     fase: number;
 
@@ -132,4 +148,6 @@ export type ResultadoComparacion = {
     advertencia: string;
 
     clasificaciones_taxonomia: ClasificacionesTaxonomia;
+
+    retroalimentacion_especifica?: RetroalimentacionEspecifica;
 };
