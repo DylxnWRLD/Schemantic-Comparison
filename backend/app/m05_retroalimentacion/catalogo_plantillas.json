@@ -1,0 +1,601 @@
+{
+  "sha256_excel": "97a57a3ee3354e922a05389627f89b8dee5206a0055c419c963786794275d7f0",
+  "plantillas": [
+    {
+      "identificador": "PL-DIAG-01",
+      "clasificacion": "DIAG-01",
+      "grupo": "Diagnósticos",
+      "nombre": "Llave primaria no identificada",
+      "condicion": "Una relación extraída no contiene atributos identificados como PK.",
+      "variables": [
+        "relacion",
+        "documento"
+      ],
+      "texto": "En la relación {relacion} del esquema {documento} no fue posible identificar una llave primaria. Esto puede deberse a que no está señalada en el diagrama o a una dificultad de extracción, por lo que no se puede afirmar que el diseño carezca de ella.",
+      "ejemplo": "En la relación BITACORA del esquema A no fue posible identificar una llave primaria. Esto puede deberse a que no está señalada en el diagrama o a una dificultad de extracción, por lo que no se puede afirmar que el diseño carezca de ella.",
+      "precaucion": "No afirmar que el diseño carece de PK: podría tratarse de una limitación tipográfica o de extracción."
+    },
+    {
+      "identificador": "PL-DIAG-02",
+      "clasificacion": "DIAG-02",
+      "grupo": "Diagnósticos",
+      "nombre": "Llave foránea sin referencia completa",
+      "condicion": "Un atributo identificado como FK no participa como origen en una conexión geométrica completa y asociada.",
+      "variables": [
+        "relacion",
+        "atributo",
+        "documento"
+      ],
+      "texto": "El atributo {relacion}.{atributo} del esquema {documento} está marcado como llave foránea, pero no fue posible determinar completamente a qué atributo hace referencia. Por ello, su destino permanece sin confirmar.",
+      "ejemplo": "El atributo CONTAINS.order-num del esquema B está marcado como llave foránea, pero no fue posible determinar completamente a qué atributo hace referencia. Por ello, su destino permanece sin confirmar.",
+      "precaucion": "No implica ausencia real de referencia cuando la extracción es incompleta."
+    },
+    {
+      "identificador": "PL-DIAG-03",
+      "clasificacion": "DIAG-03",
+      "grupo": "Diagnósticos",
+      "nombre": "Referencia geométrica incompleta",
+      "condicion": "Se observa una conexión dirigida cuyo extremo de origen o destino no puede asociarse a un atributo.",
+      "variables": [
+        "documento",
+        "conexion",
+        "extremo_no_asociado"
+      ],
+      "texto": "En el esquema {documento}, la conexión {conexion} presenta un extremo {extremo_no_asociado} que no pudo asociarse con un atributo. Por ello, no es posible identificar completamente los atributos que conecta.",
+      "ejemplo": "En el esquema A, la conexión relacionada con INSCRIPCION presenta un extremo de destino que no pudo asociarse con un atributo. Por ello, no es posible identificar completamente los atributos que conecta.",
+      "precaucion": "No asignar atributos desconocidos por el nombre."
+    },
+    {
+      "identificador": "PL-DIAG-04",
+      "clasificacion": "DIAG-04",
+      "grupo": "Diagnósticos",
+      "nombre": "Asociación geométrica ambigua",
+      "condicion": "Un extremo referencial tiene varios atributos candidatos indistinguibles por proximidad.",
+      "variables": [
+        "documento",
+        "conexion",
+        "candidatos"
+      ],
+      "texto": "En el esquema {documento}, la conexión {conexion} podría corresponder a varios atributos: {candidatos}. Como no existe evidencia suficiente para identificar uno de ellos, la asociación permanece incierta.",
+      "ejemplo": "En el esquema A, la conexión cercana a PEDIDO podría corresponder a varios atributos: id_cliente o id_pedido. Como no existe evidencia suficiente para identificar uno de ellos, la asociación permanece incierta.",
+      "precaucion": "La ambigüedad es de interpretación, no un error conceptual confirmado."
+    },
+    {
+      "identificador": "PL-DIAG-05",
+      "clasificacion": "DIAG-05",
+      "grupo": "Diagnósticos",
+      "nombre": "Origen referencial sin marca FK",
+      "condicion": "Existe conexión geométrica completa cuyo atributo origen no aparece marcado como FK.",
+      "variables": [
+        "relacion",
+        "atributo",
+        "destino",
+        "documento"
+      ],
+      "texto": "En el esquema {documento}, el atributo {relacion}.{atributo} presenta una referencia hacia {destino}, pero no está marcado como llave foránea. Esto puede indicar una omisión en el diagrama o una dificultad de reconocimiento.",
+      "ejemplo": "En el esquema A, el atributo PEDIDO.id_cliente presenta una referencia hacia CLIENTE.id_cliente, pero no está marcado como llave foránea. Esto puede indicar una omisión en el diagrama o una dificultad de reconocimiento.",
+      "precaucion": "Puede existir una inconsistencia de notación o fallo de reconocimiento."
+    },
+    {
+      "identificador": "PL-DIAG-06",
+      "clasificacion": "DIAG-06",
+      "grupo": "Diagnósticos",
+      "nombre": "Destino referencial sin marca PK",
+      "condicion": "Existe conexión geométrica completa cuyo atributo destino no está identificado como componente de PK.",
+      "variables": [
+        "origen",
+        "relacion",
+        "atributo",
+        "documento"
+      ],
+      "texto": "En el esquema {documento}, la referencia desde {origen} apunta a {relacion}.{atributo}, que no está marcado como llave primaria. No es posible determinar si se utiliza otra llave válida o si falta identificar la marca correspondiente.",
+      "ejemplo": "En el esquema A, la referencia desde PEDIDO.id_cliente apunta a CLIENTE.codigo, que no está marcado como llave primaria. No es posible determinar si se utiliza otra llave válida o si falta identificar la marca correspondiente.",
+      "precaucion": "No descartar automáticamente llave candidata alterna: no son observables sin más información."
+    },
+    {
+      "identificador": "PL-DIAG-07",
+      "clasificacion": "DIAG-07",
+      "grupo": "Diagnósticos",
+      "nombre": "Referencia no incorporada al grafo",
+      "condicion": "La referencia detectada no satisface las condiciones mínimas para construir una arista entre atributos existentes.",
+      "variables": [
+        "documento",
+        "conexion",
+        "causa"
+      ],
+      "texto": "En el esquema {documento} se identificó la conexión {conexion}, pero no pudo incorporarse al grafo debido a {causa}. La conexión se conserva como evidencia, aunque no haya podido representarse completamente.",
+      "ejemplo": "En el esquema A se identificó la conexión relacionada con INSCRIPCION, pero no pudo incorporarse al grafo debido a que no se identificó su atributo de destino. La conexión se conserva como evidencia, aunque no haya podido representarse completamente.",
+      "precaucion": "Conservar la evidencia; no confundir ausencia de arista con ausencia de conexión dibujada."
+    },
+    {
+      "identificador": "PL-CORR-01",
+      "clasificacion": "CORR-01",
+      "grupo": "Correspondencias",
+      "nombre": "Relaciones con coincidencia de nomenclatura",
+      "condicion": "Dos relaciones poseen el mismo nombre tras una normalización ortográfica limitada (mayúsculas, espacios y separadores).",
+      "variables": [
+        "relacion_A",
+        "relacion_B"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} presentan nombres coincidentes después de normalizar su escritura. Esta coincidencia sugiere una posible correspondencia, aunque no confirma que representen el mismo concepto.",
+      "ejemplo": "Las relaciones ALUMNO y alumno presentan nombres coincidentes después de normalizar su escritura. Esta coincidencia sugiere una posible correspondencia, aunque no confirma que representen el mismo concepto.",
+      "precaucion": "Correspondencia candidata; la coincidencia de la nomenclatura no garantiza equivalencia conceptual."
+    },
+    {
+      "identificador": "PL-CORR-02",
+      "clasificacion": "CORR-02",
+      "grupo": "Correspondencias",
+      "nombre": "Relaciones con semejanza semántica",
+      "condicion": "Dos relaciones presentan denominaciones diferentes, pero sus nombres poseen significados semejantes o equivalentes en el contexto analizado.",
+      "variables": [
+        "relacion_A",
+        "relacion_B",
+        "evidencia_semantica"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} presentan semejanza semántica porque {evidencia_semantica}. Esta semejanza respalda una posible correspondencia, que debe evaluarse junto con las demás evidencias disponibles.",
+      "ejemplo": "Las relaciones ESTUDIANTE y ALUMNO presentan semejanza semántica porque ambos nombres se refieren a personas que cursan estudios. Esta semejanza respalda una posible correspondencia, que debe evaluarse junto con las demás evidencias disponibles.",
+      "precaucion": "Correspondencia candidata; la semejanza semántica no garantiza por sí sola equivalencia conceptual ni funcional."
+    },
+    {
+      "identificador": "PL-CORR-03",
+      "clasificacion": "CORR-03",
+      "grupo": "Correspondencias",
+      "nombre": "Relaciones con semejanza estructural",
+      "condicion": "Dos relaciones presentan características estructurales semejantes: cantidad de atributos, composición de llaves primarias, participación de llaves foráneas o patrones de conexión.",
+      "variables": [
+        "relacion_A",
+        "relacion_B",
+        "rasgos"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} presentan características estructurales semejantes: {rasgos}. Esta similitud aporta evidencia para establecer una posible correspondencia, aunque no garantiza que representen el mismo concepto.",
+      "ejemplo": "Las relaciones ESTUDIANTE y ALUMNO presentan características estructurales semejantes: ambas contienen tres atributos y una llave primaria simple. Esta similitud aporta evidencia para establecer una posible correspondencia, aunque no garantiza que representen el mismo concepto.",
+      "precaucion": "Correspondencia candidata; la semejanza estructural no garantiza equivalencia semántica."
+    },
+    {
+      "identificador": "PL-CORR-04",
+      "clasificacion": "CORR-04",
+      "grupo": "Correspondencias",
+      "nombre": "Atributos con coincidencia de nomenclatura",
+      "condicion": "Atributos pertenecientes a relaciones candidatas coinciden en su denominación normalizada.",
+      "variables": [
+        "atributo_A",
+        "atributo_B",
+        "relacion_A",
+        "relacion_B"
+      ],
+      "texto": "Los atributos {relacion_A}.{atributo_A} y {relacion_B}.{atributo_B} presentan nombres coincidentes después de normalizar su escritura. Esta coincidencia permite proponer una correspondencia que debe evaluarse considerando sus relaciones y funciones.",
+      "ejemplo": "Los atributos ESTUDIANTE.nombre y ALUMNO.nombre presentan nombres coincidentes después de normalizar su escritura. Esta coincidencia permite proponer una correspondencia que debe evaluarse considerando sus relaciones y funciones.",
+      "precaucion": "Correspondencia candidata; las diferencias de participación en llaves deben conservarse como evidencia."
+    },
+    {
+      "identificador": "PL-CORR-05",
+      "clasificacion": "CORR-05",
+      "grupo": "Correspondencias",
+      "nombre": "Atributos con semejanza semántica",
+      "condicion": "Atributos pertenecientes a relaciones candidatas presentan nombres diferentes, pero significados semejantes dentro de su contexto.",
+      "variables": [
+        "atributo_A",
+        "atributo_B",
+        "evidencia"
+      ],
+      "texto": "Los atributos {atributo_A} y {atributo_B} presentan semejanza semántica porque {evidencia}. Esta similitud respalda una posible correspondencia, aunque sus funciones deben evaluarse por separado.",
+      "ejemplo": "Los atributos correo y email presentan semejanza semántica porque ambos pueden representar una dirección de correo electrónico. Esta similitud respalda una posible correspondencia, aunque sus funciones deben evaluarse por separado.",
+      "precaucion": "Correspondencia candidata; la semejanza semántica debe contrastarse con las evidencias estructurales y funcionales disponibles."
+    },
+    {
+      "identificador": "PL-CORR-06",
+      "clasificacion": "CORR-06",
+      "grupo": "Correspondencias",
+      "nombre": "Atributos con participación en llaves semejante",
+      "condicion": "Atributos pertenecientes a relaciones candidatas presentan el mismo papel como PK, FK o PK+FK.",
+      "variables": [
+        "atributo_A",
+        "atributo_B",
+        "rol"
+      ],
+      "texto": "Los atributos {atributo_A} y {atributo_B} presentan una participación semejante en las llaves de sus respectivas relaciones: {rol}. Esta coincidencia aporta evidencia estructural, pero no demuestra por sí sola que representen el mismo concepto.",
+      "ejemplo": "Los atributos INSCRIPCION.id_curso y CURSADO.id_materia presentan una participación semejante en las llaves de sus respectivas relaciones: ambos forman parte de una llave primaria y una llave foránea. Esta coincidencia aporta evidencia estructural, pero no demuestra por sí sola que representen el mismo concepto.",
+      "precaucion": "Constituye evidencia estructural complementaria; no implica igualdad conceptual."
+    },
+    {
+      "identificador": "PL-CORR-07",
+      "clasificacion": "CORR-07",
+      "grupo": "Correspondencias",
+      "nombre": "Dependencias referenciales con patrón correspondiente",
+      "condicion": "Dos dependencias referenciales conectan pares de relaciones candidatas, preservando la dirección entre origen y destino.",
+      "variables": [
+        "referencia_A",
+        "referencia_B",
+        "pares_relaciones"
+      ],
+      "texto": "Las dependencias referenciales {referencia_A} y {referencia_B} presentan un patrón de conexión semejante entre {pares_relaciones}. Esta similitud respalda una posible correspondencia, que debe comprobarse considerando los atributos involucrados.",
+      "ejemplo": "Las dependencias referenciales INSCRIPCION → CURSO y CURSADO → MATERIA presentan un patrón de conexión semejante entre INSCRIPCION–CURSADO y CURSO–MATERIA. Esta similitud respalda una posible correspondencia, que debe comprobarse considerando los atributos involucrados.",
+      "precaucion": "Correspondencia candidata; los atributos involucrados pueden diferir en nomenclatura o composición de llaves."
+    },
+    {
+      "identificador": "PL-CORR-08",
+      "clasificacion": "CORR-08",
+      "grupo": "Correspondencias",
+      "nombre": "Dependencias funcionales observables con patrón semejante",
+      "condicion": "Relaciones candidatas presentan dependencias funcionales derivadas de sus llaves primarias con características estructurales comparables.",
+      "variables": [
+        "relacion_A",
+        "relacion_B",
+        "patrones"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} presentan patrones semejantes de dependencias funcionales observables: {patrones}. Esta similitud muestra una organización funcional comparable, aunque no confirma la equivalencia de todas sus dependencias.",
+      "ejemplo": "Las relaciones ESTUDIANTE y ALUMNO presentan patrones semejantes de dependencias funcionales observables: en ambas, una llave primaria simple determina dos atributos no llave. Esta similitud muestra una organización funcional comparable, aunque no confirma la equivalencia de todas sus dependencias.",
+      "precaucion": "La semejanza del patrón no garantiza equivalencia funcional ni permite establecer dependencias no observadas."
+    },
+    {
+      "identificador": "PL-DIV-01",
+      "clasificacion": "DIV-01",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia de nomenclatura de relaciones",
+      "condicion": "Relaciones candidatas tienen nombres distintos.",
+      "variables": [
+        "relacion_A",
+        "relacion_B"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} utilizan nombres diferentes. Esta diferencia de nomenclatura no significa necesariamente que representen conceptos distintos.",
+      "ejemplo": "Las relaciones ESTUDIANTE y ALUMNO utilizan nombres diferentes. Esta diferencia de nomenclatura no significa necesariamente que representen conceptos distintos.",
+      "precaucion": "No permite afirmar sinonimia ni homonimia sin análisis semántico adicional."
+    },
+    {
+      "identificador": "PL-DIV-02",
+      "clasificacion": "DIV-02",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia de nomenclatura de atributos",
+      "condicion": "Atributos candidatos tienen nombres distintos, incluidas variantes de escritura.",
+      "variables": [
+        "atributo_A",
+        "atributo_B"
+      ],
+      "texto": "Los atributos {atributo_A} y {atributo_B} utilizan nombres diferentes. Sin embargo, esta diferencia no significa necesariamente que representen propiedades distintas.",
+      "ejemplo": "Los atributos correo y email utilizan nombres diferentes. Sin embargo, esta diferencia no significa necesariamente que representen propiedades distintas.",
+      "precaucion": "No demuestra por sí sola significado idéntico."
+    },
+    {
+      "identificador": "PL-DIV-03",
+      "clasificacion": "DIV-03",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia en cantidad de relaciones",
+      "condicion": "Los esquemas tienen distinta cantidad de relaciones; puede complementarse con agrupaciones candidatas.",
+      "variables": [
+        "total_A",
+        "total_B"
+      ],
+      "texto": "El esquema A contiene {total_A} relaciones, mientras que el esquema B contiene {total_B}. Esta diferencia no permite determinar por sí sola si existen relaciones faltantes o innecesarias.",
+      "ejemplo": "El esquema A contiene 2 relaciones, mientras que el esquema B contiene 3. Esta diferencia no permite determinar por sí sola si existen relaciones faltantes o innecesarias.",
+      "precaucion": "Diferencia global; no equivale a omisión ni redundancia."
+    },
+    {
+      "identificador": "PL-DIV-04",
+      "clasificacion": "DIV-04",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia en cantidad de atributos",
+      "condicion": "Dos relaciones candidatas poseen diferente número de atributos.",
+      "variables": [
+        "relacion_A",
+        "cantidad_A",
+        "relacion_B",
+        "cantidad_B"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} contienen {cantidad_A} y {cantidad_B} atributos, respectivamente. Esta diferencia no demuestra que existan atributos omitidos o innecesarios.",
+      "ejemplo": "Las relaciones ESTUDIANTE y ALUMNO contienen 3 y 4 atributos, respectivamente. Esta diferencia no demuestra que existan atributos omitidos o innecesarios.",
+      "precaucion": "No prueba que un atributo esté omitido o sea redundante."
+    },
+    {
+      "identificador": "PL-DIV-05",
+      "clasificacion": "DIV-05",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia de distribución de atributos",
+      "condicion": "Atributos candidatos aparecen asociados a relaciones diferentes en ambos esquemas.",
+      "variables": [
+        "atributo_A",
+        "relacion_A",
+        "atributo_B",
+        "relacion_B"
+      ],
+      "texto": "Los atributos asociados {atributo_A} y {atributo_B} se encuentran en las relaciones {relacion_A} y {relacion_B}, respectivamente. Esta diferencia en su ubicación puede reflejar distintas formas de organizar la información, sin demostrar un error de diseño.",
+      "ejemplo": "Los atributos asociados fecha_registro y fecha_inscripcion se encuentran en las relaciones ESTUDIANTE e INSCRIPCION, respectivamente. Esta diferencia en su ubicación puede reflejar distintas formas de organizar la información, sin demostrar un error de diseño.",
+      "precaucion": "No confirma violaciones de normalización ni ubicación incorrecta."
+    },
+    {
+      "identificador": "PL-DIV-06",
+      "clasificacion": "DIV-06",
+      "grupo": "Divergencias",
+      "nombre": "Llave primaria simple frente a compuesta",
+      "condicion": "Relaciones candidatas difieren en el número de componentes de su PK identificada.",
+      "variables": [
+        "relacion_A",
+        "pk_A",
+        "relacion_B",
+        "pk_B"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} utilizan llaves primarias de diferente composición: {pk_A} y {pk_B}, respectivamente. Esto refleja distintas formas de identificar los registros, sin determinar cuál es la correcta.",
+      "ejemplo": "Las relaciones INSCRIPCION y CURSADO utilizan llaves primarias de diferente composición: una llave compuesta por correo_estudiante e id_curso y una llave simple formada por id_cursado, respectivamente. Esto refleja distintas formas de identificar los registros, sin determinar cuál es la correcta.",
+      "precaucion": "No supone que alguna PK sea errónea."
+    },
+    {
+      "identificador": "PL-DIV-07",
+      "clasificacion": "DIV-07",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia de composición de llave primaria",
+      "condicion": "Relaciones candidatas presentan diferentes conjuntos de atributos participantes en PK.",
+      "variables": [
+        "relacion_A",
+        "pk_A",
+        "relacion_B",
+        "pk_B"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} utilizan diferentes atributos como llaves primarias: {pk_A} y {pk_B}, respectivamente. Esta diferencia no permite determinar si existen otras llaves candidatas.",
+      "ejemplo": "Las relaciones ESTUDIANTE y ALUMNO utilizan diferentes atributos como llaves primarias: correo y id_alumno, respectivamente. Esta diferencia no permite determinar si existen otras llaves candidatas.",
+      "precaucion": "No puede probar la existencia de otras llaves candidatas válidas."
+    },
+    {
+      "identificador": "PL-DIV-08",
+      "clasificacion": "DIV-08",
+      "grupo": "Divergencias",
+      "nombre": "Diferente participación conjunta PK-FK",
+      "condicion": "Un atributo o conjunto asociado participa como PK+FK en un esquema y no en el otro.",
+      "variables": [
+        "atributo_A",
+        "rol_A",
+        "atributo_B",
+        "rol_B"
+      ],
+      "texto": "Los atributos {atributo_A} y {atributo_B} presentan diferencias en su participación en llaves: {rol_A} y {rol_B}, respectivamente. Esto muestra una diferencia estructural, pero no permite determinar por sí sola las cardinalidades del dominio.",
+      "ejemplo": "Los atributos INSCRIPCION.id_curso y CURSADO.id_materia presentan diferencias en su participación en llaves: llave primaria y foránea y únicamente llave foránea, respectivamente. Esto muestra una diferencia estructural, pero no permite determinar por sí sola las cardinalidades del dominio.",
+      "precaucion": "No deducir por ello cardinalidades."
+    },
+    {
+      "identificador": "PL-DIV-09",
+      "clasificacion": "DIV-09",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia en cantidad de referencias",
+      "condicion": "Relaciones candidatas poseen diferente número de referencias salientes o entrantes.",
+      "variables": [
+        "relacion_A",
+        "referencias_A",
+        "relacion_B",
+        "referencias_B",
+        "orientacion"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} presentan {referencias_A} y {referencias_B} referencias {orientacion}, respectivamente. Esta diferencia describe sus conexiones, pero no demuestra que existan referencias faltantes.",
+      "ejemplo": "Las relaciones INSCRIPCION y CURSADO presentan 2 y 1 referencias salientes, respectivamente. Esta diferencia describe sus conexiones, pero no demuestra que existan referencias faltantes.",
+      "precaucion": "No implica relación omitida ni integridad defectuosa."
+    },
+    {
+      "identificador": "PL-DIV-10",
+      "clasificacion": "DIV-10",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia en dirección de referencias",
+      "condicion": "Entre relaciones candidatas se observa orientación referencial distinta.",
+      "variables": [
+        "relaciones_A",
+        "direccion_A",
+        "relaciones_B",
+        "direccion_B"
+      ],
+      "texto": "Las relaciones asociadas {relaciones_A} y {relaciones_B} presentan referencias en direcciones diferentes: {direccion_A} y {direccion_B}, respectivamente. Esto evidencia una diferencia en sus conexiones, sin demostrar un error de diseño.",
+      "ejemplo": "Las relaciones asociadas CLIENTE–PEDIDO y CLIENTE_B–PEDIDO_B presentan referencias en direcciones diferentes: PEDIDO → CLIENTE y CLIENTE_B → PEDIDO_B, respectivamente. Esto evidencia una diferencia en sus conexiones, sin demostrar un error de diseño.",
+      "precaucion": "No declarar inversión errónea de cardinalidad 1:N."
+    },
+    {
+      "identificador": "PL-DIV-11",
+      "clasificacion": "DIV-11",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia en extremos de referencia",
+      "condicion": "Conexiones candidatas difieren en los atributos de origen o destino referenciados.",
+      "variables": [
+        "referencia_A",
+        "referencia_B",
+        "extremos"
+      ],
+      "texto": "Las referencias {referencia_A} y {referencia_B} presentan diferencias en sus extremos: {extremos}. Para determinar su significado, es necesario considerar las correspondencias entre los atributos involucrados.",
+      "ejemplo": "Las referencias PEDIDO.id_cliente → CLIENTE.id_cliente y ORDEN.id_cliente → CLIENTE_B.codigo presentan diferencias en sus extremos: el destino es id_cliente en la primera y codigo en la segunda. Para determinar su significado, es necesario considerar las correspondencias entre los atributos involucrados.",
+      "precaucion": "No corregir conexiones por semejanza de nombres."
+    },
+    {
+      "identificador": "PL-DIV-12",
+      "clasificacion": "DIV-12",
+      "grupo": "Divergencias",
+      "nombre": "Referencia directa frente a relación intermedia",
+      "condicion": "Un esquema presenta una conexión entre dos relaciones candidatas y el otro una ruta mediante una relación adicional.",
+      "variables": [
+        "relacion_A1",
+        "relacion_A2",
+        "relacion_intermedia",
+        "esquema_directo",
+        "esquema_intermedio"
+      ],
+      "texto": "En el esquema {esquema_directo}, las relaciones {relacion_A1} y {relacion_A2} presentan una referencia directa, mientras que en el esquema {esquema_intermedio} se conectan mediante {relacion_intermedia}. Esta diferencia puede representar distintas formas de organización, pero no confirma que sean equivalentes.",
+      "ejemplo": "En el esquema A, las relaciones EMPLEADO y DEPARTAMENTO presentan una referencia directa, mientras que en el esquema B se conectan mediante ASIGNACION. Esta diferencia puede representar distintas formas de organización, pero no confirma que sean equivalentes.",
+      "precaucion": "No inferir automáticamente 1:N, N:M, redundancia o error."
+    },
+    {
+      "identificador": "PL-DIV-13",
+      "clasificacion": "DIV-13",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia de patrón de conectividad",
+      "condicion": "Relaciones candidatas presentan distinta vecindad, rutas o multiplicidad de referencias.",
+      "variables": [
+        "relacion_A",
+        "relacion_B",
+        "patron_A",
+        "patron_B"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} presentan diferentes patrones de conexión: {patron_A} y {patron_B}, respectivamente. Esta diferencia no demuestra por sí sola que existan relaciones o referencias innecesarias.",
+      "ejemplo": "Las relaciones INSCRIPCION y CURSADO presentan diferentes patrones de conexión: INSCRIPCION se conecta con dos relaciones y CURSADO se conecta con una, respectivamente. Esta diferencia no demuestra por sí sola que existan relaciones o referencias innecesarias.",
+      "precaucion": "Evidencia estructural, no prueba de cambio semántico."
+    },
+    {
+      "identificador": "PL-DIV-14",
+      "clasificacion": "DIV-14",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia en determinante de dependencia observable",
+      "condicion": "Relaciones candidatas presentan PK de diferente composición como determinante de Fobs.",
+      "variables": [
+        "relacion_A",
+        "determinante_A",
+        "relacion_B",
+        "determinante_B"
+      ],
+      "texto": "Las relaciones {relacion_A} y {relacion_B} presentan dependencias funcionales observables con diferentes determinantes: {determinante_A} y {determinante_B}, respectivamente. Esto refleja diferencias en sus llaves primarias, sin demostrar un error de diseño.",
+      "ejemplo": "Las relaciones INSCRIPCION y CURSADO presentan dependencias funcionales observables con diferentes determinantes: {correo_estudiante, id_curso} y {id_cursado}, respectivamente. Esto refleja diferencias en sus llaves primarias, sin demostrar un error de diseño.",
+      "precaucion": "No concluye violación de 2FN o 3FN."
+    },
+    {
+      "identificador": "PL-DIV-15",
+      "clasificacion": "DIV-15",
+      "grupo": "Divergencias",
+      "nombre": "Diferencia en conjunto determinado observable",
+      "condicion": "Las dependencias derivadas de PK de relaciones candidatas difieren en atributos determinados.",
+      "variables": [
+        "relacion_A",
+        "determinado_A",
+        "relacion_B",
+        "determinado_B"
+      ],
+      "texto": "Las dependencias funcionales observables de {relacion_A} y {relacion_B} presentan diferentes conjuntos de atributos determinados: {determinado_A} y {determinado_B}, respectivamente. Esta diferencia no demuestra por sí sola incumplimientos de las formas normales.",
+      "ejemplo": "Las dependencias funcionales observables de INSCRIPCION y CURSADO presentan diferentes conjuntos de atributos determinados: {fecha_inscripcion} y {id_alumno, id_materia, fecha}, respectivamente. Esta diferencia no demuestra por sí sola incumplimientos de las formas normales.",
+      "precaucion": "No prueba dependencia parcial o transitiva."
+    },
+    {
+      "identificador": "PL-SC-01",
+      "clasificacion": "SC-01",
+      "grupo": "Resultados generales",
+      "nombre": "Relación sin correspondencia",
+      "condicion": "No se identifica una correspondencia suficientemente sustentada con ninguna relación del otro esquema.",
+      "variables": [
+        "relacion",
+        "esquema"
+      ],
+      "texto": "No se identificó una correspondencia para la relación {relacion} del esquema {esquema}. Esto no significa necesariamente que falte una relación equivalente en el otro esquema.",
+      "ejemplo": "No se identificó una correspondencia para la relación HISTORIAL del esquema A. Esto no significa necesariamente que falte una relación equivalente en el otro esquema.",
+      "precaucion": "Registrar el resultado sin afirmar omisión, redundancia o error conceptual."
+    },
+    {
+      "identificador": "PL-SC-02",
+      "clasificacion": "SC-02",
+      "grupo": "Resultados generales",
+      "nombre": "Atributo de llave primaria sin correspondencia",
+      "condicion": "No se identifica un atributo correspondiente en el otro esquema.",
+      "variables": [
+        "atributo",
+        "relacion",
+        "esquema"
+      ],
+      "texto": "No se identificó una correspondencia para el atributo de llave primaria {relacion}.{atributo} del esquema {esquema}. Esto no demuestra que exista una llave omitida en el otro esquema.",
+      "ejemplo": "No se identificó una correspondencia para el atributo de llave primaria CLIENTE.codigo del esquema A. Esto no demuestra que exista una llave omitida en el otro esquema.",
+      "precaucion": "Registrar el resultado sin afirmar omisión, redundancia o error conceptual."
+    },
+    {
+      "identificador": "PL-SC-03",
+      "clasificacion": "SC-03",
+      "grupo": "Resultados generales",
+      "nombre": "Atributo de llave foránea sin correspondencia",
+      "condicion": "No se identifica un atributo correspondiente en el otro esquema.",
+      "variables": [
+        "atributo",
+        "relacion",
+        "esquema"
+      ],
+      "texto": "No se identificó una correspondencia para el atributo de llave foránea {relacion}.{atributo} del esquema {esquema}. Esto no significa necesariamente que falte una referencia equivalente en el otro esquema.",
+      "ejemplo": "No se identificó una correspondencia para el atributo de llave foránea PEDIDO.id_repartidor del esquema A. Esto no significa necesariamente que falte una referencia equivalente en el otro esquema.",
+      "precaucion": "Registrar el resultado sin afirmar omisión, redundancia o error conceptual."
+    },
+    {
+      "identificador": "PL-SC-04",
+      "clasificacion": "SC-04",
+      "grupo": "Resultados generales",
+      "nombre": "Atributo no llave sin correspondencia",
+      "condicion": "No se identifica un atributo correspondiente en el otro esquema.",
+      "variables": [
+        "atributo",
+        "relacion",
+        "esquema"
+      ],
+      "texto": "No se identificó una correspondencia para el atributo no llave {relacion}.{atributo} del esquema {esquema}. Esto no implica necesariamente que exista un error de diseño.",
+      "ejemplo": "No se identificó una correspondencia para el atributo no llave PRODUCTO.descripcion del esquema A. Esto no implica necesariamente que exista un error de diseño.",
+      "precaucion": "Registrar el resultado sin afirmar omisión, redundancia o error conceptual."
+    },
+    {
+      "identificador": "PL-SC-05",
+      "clasificacion": "SC-05",
+      "grupo": "Resultados generales",
+      "nombre": "Dependencia referencial sin correspondencia",
+      "condicion": "No se identifica una dependencia referencial correspondiente entre los elementos comparados.",
+      "variables": [
+        "referencia",
+        "esquema"
+      ],
+      "texto": "No se identificó una correspondencia para la dependencia referencial {referencia} del esquema {esquema}. Esto no confirma que la referencia esté ausente en el otro esquema.",
+      "ejemplo": "No se identificó una correspondencia para la dependencia referencial PEDIDO.id_repartidor → TRABAJADOR.id del esquema A. Esto no confirma que la referencia esté ausente en el otro esquema.",
+      "precaucion": "Registrar el resultado sin afirmar omisión, redundancia o error conceptual."
+    },
+    {
+      "identificador": "PL-SC-06",
+      "clasificacion": "SC-06",
+      "grupo": "Resultados generales",
+      "nombre": "Dependencia funcional observable sin correspondencia",
+      "condicion": "No se identifica una dependencia funcional observable correspondiente entre las relaciones comparadas.",
+      "variables": [
+        "dependencia",
+        "esquema"
+      ],
+      "texto": "No se identificó una correspondencia para la dependencia funcional observable {dependencia} del esquema {esquema}. La comparación considera únicamente las dependencias derivadas de las llaves primarias identificadas.",
+      "ejemplo": "No se identificó una correspondencia para la dependencia funcional observable id_cursado → {id_alumno, id_materia, fecha} del esquema B. La comparación considera únicamente las dependencias derivadas de las llaves primarias identificadas.",
+      "precaucion": "Registrar el resultado sin afirmar omisión, redundancia o error conceptual."
+    },
+    {
+      "identificador": "PL-GEN-01",
+      "clasificacion": "GEN-01",
+      "grupo": "Resultados generales",
+      "nombre": "Correspondencia incierta",
+      "condicion": "Existe una asociación posible, pero las evidencias no permiten consolidarla.",
+      "variables": [
+        "elemento_A",
+        "elemento_B",
+        "evidencias",
+        "limitacion"
+      ],
+      "texto": "Se identificó una posible correspondencia entre {elemento_A} y {elemento_B}, debido a {evidencias}. Sin embargo, permanece incierta porque {limitacion}.",
+      "ejemplo": "Se identificó una posible correspondencia entre ESTUDIANTE y USUARIO, debido a que presentan atributos semejantes. Sin embargo, permanece incierta porque la información disponible no permite confirmar que representen el mismo concepto.",
+      "precaucion": "La incertidumbre no equivale a ausencia de correspondencia."
+    },
+    {
+      "identificador": "PL-GEN-02",
+      "clasificacion": "GEN-02",
+      "grupo": "Resultados generales",
+      "nombre": "Retroalimentación global",
+      "condicion": "Hay resultados estructurados de la comparación y se requiere una síntesis no redundante.",
+      "variables": [
+        "total_correspondencias",
+        "total_divergencias",
+        "total_sin_correspondencia",
+        "total_inciertas",
+        "hallazgos",
+        "limitaciones"
+      ],
+      "texto": "La comparación identificó {total_correspondencias} correspondencias, {total_divergencias} divergencias, {total_sin_correspondencia} elementos sin correspondencia y {total_inciertas} asociaciones inciertas. Los principales hallazgos fueron: {hallazgos}. {limitaciones}",
+      "ejemplo": "La comparación identificó 3 correspondencias, 2 divergencias, 1 elemento sin correspondencia y 1 asociación incierta. Los principales hallazgos fueron: diferencias en la composición de las llaves primarias y semejanzas en las referencias. La información disponible no permite determinar si estas diferencias constituyen errores de diseño.",
+      "precaucion": "No atribuir corrección o equivalencia conceptual solo por una puntuación."
+    },
+    {
+      "identificador": "PL-GEN-03",
+      "clasificacion": "GEN-03",
+      "grupo": "Resultados generales",
+      "nombre": "Elemento sin correspondencia consolidada",
+      "condicion": "El elemento pertenece a SC y no dispone de una clasificación específica.",
+      "variables": [
+        "elemento",
+        "esquema"
+      ],
+      "texto": "No se logró consolidar una correspondencia para el elemento {elemento} del esquema {esquema} con algún elemento del otro esquema.",
+      "ejemplo": "No se logró consolidar una correspondencia para el elemento ESTUDIANTE.edad del esquema A con algún elemento del otro esquema.",
+      "precaucion": "No implica necesariamente la ausencia de un elemento equivalente ni un error de diseño."
+    }
+  ]
+}
