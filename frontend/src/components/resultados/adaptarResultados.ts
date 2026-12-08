@@ -2,6 +2,7 @@
 import type { ResultadoComparacion } from "../../types/comparacion";
 import type { GrafoSerializado } from "../../types/grafo";
 import type { ComponenteVista, RegistroVista } from "./types";
+import { esObjeto } from "./formatoElementos";
 
 // Normaliza el nombre del componente únicamente
 // para el filtrado y la presentación.
@@ -177,27 +178,143 @@ export function obtenerRegistros(
     }
 
     const taxonomia = comparacion.clasificaciones_taxonomia;
+    const explicaciones = comparacion.retroalimentacion_especifica?.explicaciones ?? [];
+
+    // Correspondencias de dependencias funcionales observables.
+    const funcionales =
+        comparacion.E_comp.dependencias_fase5.funcionales;
+
+    const paresFun =
+        esObjeto(funcionales) &&
+        Array.isArray(funcionales.parejas_evaluadas)
+            ? funcionales.parejas_evaluadas
+            : [];
+
+    taxonomia.correspondencias
+        .filter((h) => h.codigo === "CORR-08")
+        .forEach((h, indice) => {
+            const par = paresFun.find((p: unknown) =>
+                esObjeto(p) &&
+                p.relacion_a === h.elemento_a &&
+                p.relacion_b === h.elemento_b
+            );
+
+            registros.push({
+                id: `C-FUN-${indice}`,
+                categoria: "Correspondencias",
+                componente: "FUN",
+                elementoA: h.elemento_a ?? null,
+                elementoB: h.elemento_b ?? null,
+                detalle: null,
+                estado: h.estado ?? null,
+                evidencia: par ?? h.evidencia,
+            });
+        });
 
     for (const registro of registros) {
-        const hallazgos =
-            registro.categoria === "Correspondencias"
-                ? taxonomia.correspondencias
-                : registro.categoria === "Divergencias"
-                    ? taxonomia.divergencias
-                    : registro.categoria === "Sin correspondencia"
-                        ? taxonomia.sin_correspondencia
-                        : [];
+        // SC: la taxonomía original conserva elemento_a incluso para el
+        // esquema B; evidencia.esquema determina el lado correcto.
+        if (registro.categoria === "Sin correspondencia") {
+
+            const lado = registro.elementoA !== null ? "A" : "B";
+            const elemento = registro.elementoA ?? registro.elementoB;
+
+            // Recuperar las clasificaciones específicas de M-04.
+            const hallazgos = taxonomia.sin_correspondencia.filter(
+                (h) =>
+                    h.elemento_a === elemento &&
+                    h.evidencia?.esquema === lado
+            );
+
+            // Asociar las explicaciones específicas de M-05.
+            registro.clasificaciones = hallazgos.map((hallazgo) => {
+
+                const explicacion = explicaciones.find(
+                    (e) =>
+                        e.codigo === hallazgo.codigo &&
+                        e.elemento_a === registro.elementoA &&
+                        e.elemento_b === registro.elementoB
+                );
+
+                return {
+                    codigo: hallazgo.codigo,
+                    nombre: hallazgo.clasificacion,
+                    texto: explicacion?.texto,
+                    limitacion: explicacion?.limitacion,
+                    identificador: explicacion?.identificador,
+                };
+            });
+
+            // Si no existe una clasificación específica,
+            // recuperar la retroalimentación general GEN-03.
+            if (registro.clasificaciones.length === 0) {
+
+                const explicacionGeneral = explicaciones.find(
+                    (e) =>
+                        e.codigo === "GEN-03" &&
+                        e.elemento_a === registro.elementoA &&
+                        e.elemento_b === registro.elementoB
+                );
+
+                if (explicacionGeneral) {
+
+                    registro.clasificaciones.push({
+                        codigo: "GEN-03",
+                        nombre: "Elemento sin correspondencia consolidada",
+                        texto: explicacionGeneral.texto,
+                        limitacion: explicacionGeneral.limitacion,
+                        identificador: explicacionGeneral.identificador,
+                    });
+                }
+            }
+
+            continue;
+        }
+
+        // Las inciertas no pertenecen a la taxonomía CORR/DIV.
+        // GEN-01 es una plantilla general, no una clasificación de M-04.
+        if (registro.categoria === "Inciertas") {
+            const explicacion = explicaciones.find((e) =>
+                e.codigo === "GEN-01" &&
+                e.elemento_a === registro.elementoA &&
+                e.elemento_b === registro.elementoB
+            );
+            registro.clasificaciones = explicacion ? [{
+                codigo: "GEN-01",
+                nombre: "Asociación incierta (no consolidada)",
+                texto: explicacion.texto,
+                limitacion: explicacion.limitacion,
+                identificador: explicacion.identificador,
+            }] : [];
+            continue;
+        }
+
+        const hallazgos = registro.categoria === "Correspondencias"
+            ? taxonomia.correspondencias
+            : taxonomia.divergencias;
 
         registro.clasificaciones = hallazgos
-            .filter(
-                (hallazgo) =>
-                    hallazgo.elemento_a === registro.elementoA &&
-                    hallazgo.elemento_b === registro.elementoB
+            .filter((hallazgo) =>
+                hallazgo.elemento_a === registro.elementoA &&
+                hallazgo.elemento_b === registro.elementoB &&
+                (registro.componente === "FUN") ===
+                    ["CORR-08", "DIV-14", "DIV-15"]
+                        .includes(hallazgo.codigo)
             )
-            .map((hallazgo) => ({
-                codigo: hallazgo.codigo,
-                nombre: hallazgo.clasificacion,
-            }));
+            .map((hallazgo) => {
+                const explicacion = explicaciones.find((e) =>
+                    e.codigo === hallazgo.codigo &&
+                    e.elemento_a === hallazgo.elemento_a &&
+                    e.elemento_b === hallazgo.elemento_b
+                );
+                return {
+                    codigo: hallazgo.codigo,
+                    nombre: hallazgo.clasificacion,
+                    texto: explicacion?.texto,
+                    limitacion: explicacion?.limitacion,
+                    identificador: explicacion?.identificador,
+                };
+            });
     }
 
 

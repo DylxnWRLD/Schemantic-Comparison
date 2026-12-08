@@ -20,6 +20,13 @@ export type RegistroVista = {
     detalle: string | null;
     estado: string | null;
     evidencia?: unknown;
+    clasificaciones?: {
+        codigo: string;
+        nombre: string;
+        texto?: string;
+        limitacion?: string | null;
+        identificador?: string;
+    }[];
 };
 
 export const CATEGORIAS: Categoria[] = [
