@@ -1,5 +1,4 @@
 """Endpoint de comparación para grafos confirmados en la interfaz."""
-
 import logging
 
 import networkx as nx
@@ -7,15 +6,14 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.m06_coordinacion.coordinador import coordinar_comparacion
+from app.m05_retroalimentacion.preparacion_resultados import preparar_resultados
 
 router = APIRouter(prefix="/api", tags=["Comparación"])
 logger = logging.getLogger(__name__)
 
-
 class SolicitudComparacion(BaseModel):
     grafoA: dict
     grafoB: dict
-
 
 def restaurar_grafo(datos: dict) -> nx.MultiDiGraph:
     """Verifica la estructura básica del JSON auxiliar y restaura el grafo."""
@@ -53,7 +51,6 @@ def restaurar_grafo(datos: dict) -> nx.MultiDiGraph:
         raise ValueError("El JSON no se pudo reconstruir como MultiDiGraph.")
     return grafo
 
-
 @router.post("/comparar")
 def comparar_esquemas(solicitud: SolicitudComparacion):
     try:
@@ -68,7 +65,6 @@ def comparar_esquemas(solicitud: SolicitudComparacion):
         raise HTTPException(
             status_code=500, detail="Ocurrió un error durante la comparación."
         ) from error
-
 
 @router.post("/comparar/progreso")
 async def comparar_con_progreso(solicitud: SolicitudComparacion):

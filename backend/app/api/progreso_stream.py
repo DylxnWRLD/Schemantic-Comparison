@@ -5,7 +5,6 @@ from fastapi.responses import StreamingResponse
 
 logger = logging.getLogger(__name__)
 
-
 def flujo_progreso(generador, mensaje_error: str):
     async def transmitir():
         try:

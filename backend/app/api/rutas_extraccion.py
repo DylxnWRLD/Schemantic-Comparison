@@ -1,21 +1,16 @@
 """Endpoint HTTP para extraer los elementos de dos esquemas."""
-
 import logging
 import tempfile
 
 from pathlib import Path
-
 from fastapi import APIRouter, File, HTTPException, UploadFile
-
 from app.m06_coordinacion.coordinador import coordinar_extraccion
 
 router = APIRouter(prefix="/api", tags=["Extracción"])
-
 logger = logging.getLogger(__name__)
 
-# Límite de tamaño por PDF: 20 MB.
+# Límite de tamaño por PDF 20 MB.
 MAX_BYTES = 20 * 1024 * 1024
-
 
 def guardar_pdf(archivo: UploadFile, destino: Path) -> None:
     """Valida y guarda temporalmente un documento PDF."""
@@ -60,7 +55,6 @@ def guardar_pdf(archivo: UploadFile, destino: Path) -> None:
 
             salida.write(bloque)
 
-
 @router.post("/extraer")
 def extraer_esquemas(
     archivoA: UploadFile = File(...),
@@ -72,7 +66,6 @@ def extraer_esquemas(
     nombre_b = Path(archivoB.filename or "esquemaB.pdf").name
 
     try:
-        # Carpeta temporal que se elimina automáticamente al salir.
         with tempfile.TemporaryDirectory() as directorio:
             carpeta = Path(directorio)
 
@@ -105,7 +98,6 @@ def extraer_esquemas(
     finally:
         archivoA.file.close()
         archivoB.file.close()
-
 
 @router.post("/extraer/progreso")
 async def extraer_con_progreso(
