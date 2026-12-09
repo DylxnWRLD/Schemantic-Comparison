@@ -69,16 +69,16 @@ def interpretar_esquema(ruta_pdf: Path) -> dict:
     if not ruta_pdf.is_file():
         raise FileNotFoundError(f"No se encontró el documento: {ruta_pdf}")
 
-    # 1. Detectar las relaciones y sus atributos.
+    # Detectar las relaciones y sus atributos.
     relaciones = detectar_relaciones(ruta_pdf)
 
-    # 2. Detectar y validar las referencias geométricas.
+    # Detectar y validar las referencias geométricas.
     validacion = validar_referencias(ruta_pdf)
 
     dependencias_referenciales = []
     referencias_incompletas = []
 
-    # 3. Separar referencias completas e incompletas.
+    # Separar referencias completas e incompletas.
     for referencia in validacion["referencias"]:
         evidencia = {
             "dibujo": referencia["dibujo"],
@@ -106,10 +106,10 @@ def interpretar_esquema(ruta_pdf: Path) -> dict:
         else:
             referencias_incompletas.append(dependencia)
 
-    # 4. Resolver las llaves foráneas mediante las referencias.
+    # Resolver las llaves foráneas mediante las referencias.
     resolver_llaves_foraneas(relaciones, dependencias_referenciales)
 
-    # 5. Construir el resultado de interpretación.
+    # Construir el resultado de interpretación.
     return {
         "documento": ruta_pdf.name,
         "relaciones": relaciones,
@@ -118,15 +118,11 @@ def interpretar_esquema(ruta_pdf: Path) -> dict:
         "diagnosticos": generar_diagnosticos(relaciones, validacion),
     }
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     raiz_backend = Path(__file__).resolve().parents[2]
-
-    # Cambia únicamente el nombre del PDF.
     archivo_pdf = "EjemploEsquema2.pdf"
-
     ruta_pdf = raiz_backend / "tests" / archivo_pdf
-
     resultado = interpretar_esquema(ruta_pdf)
 
     print("\n--- INTERPRETACIÓN DEL ESQUEMA ---")
@@ -136,7 +132,6 @@ if __name__ == "__main__":
     print("Referencias incompletas:", len(resultado["referencias_incompletas"]))
 
     print("\n--- PARTICIPACIÓN EN LLAVES ---")
-
     for relacion in resultado["relaciones"]:
         print("\n", relacion["nombre"])
 
@@ -150,6 +145,5 @@ if __name__ == "__main__":
             )
 
     print("\n--- DIAGNÓSTICOS ---")
-
     for diagnostico in resultado["diagnosticos"]:
         print(diagnostico)

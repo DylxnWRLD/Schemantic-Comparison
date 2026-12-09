@@ -1,7 +1,8 @@
 from pathlib import Path
 import pymupdf as pdf
 
-# 1. EXTRACCIÓN DE TEXTOS
+
+# EXTRACCIÓN DE TEXTOS
 def extraer_textos(ruta_pdf: Path) -> list[dict]:
     """Extrae los textos y sus propiedades tipográficas."""
 
@@ -33,11 +34,10 @@ def extraer_textos(ruta_pdf: Path) -> list[dict]:
                                 "es_cursiva": bool(span["flags"] & 2),
                             }
                         )
-
     return textos
 
 
-# 2. EXTRACCIÓN DE ELEMENTOS GRÁFICOS
+# EXTRACCIÓN DE ELEMENTOS GRÁFICOS
 def extraer_graficos(ruta_pdf: Path) -> list[dict]:
     """Extrae rectángulos, líneas y otros trazados vectoriales."""
 
@@ -46,7 +46,7 @@ def extraer_graficos(ruta_pdf: Path) -> list[dict]:
     with pdf.open(ruta_pdf) as documento:
         for numero_pagina, pagina in enumerate(documento, start=1):
             dibujos = pagina.get_drawings()
-            
+
             for indice, dibujo in enumerate(dibujos):
                 operaciones = []
 
@@ -89,7 +89,7 @@ def extraer_graficos(ruta_pdf: Path) -> list[dict]:
                             cuadrilatero.ul,
                             cuadrilatero.ur,
                             cuadrilatero.ll,
-                            cuadrilatero.lr
+                            cuadrilatero.lr,
                         ):
                             puntos.append((punto.x, punto.y))
 
@@ -120,7 +120,7 @@ def extraer_graficos(ruta_pdf: Path) -> list[dict]:
     return graficos
 
 
-# 3. DETECCIÓN DE SUBRAYADOS
+# DETECCIÓN DE SUBRAYADOS
 def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
     """Identifica los textos que presentan un subrayado gráfico."""
 
@@ -130,7 +130,7 @@ def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
     for texto in textos:
         tx0, ty0, tx1, ty1 = texto["coordenadas"]
         esta_subrayado = False
-        
+
         for grafico in graficos:
             if grafico["pagina"] != texto["pagina"]:
                 continue
@@ -146,16 +146,11 @@ def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
                     ancho_texto = tx1 - tx0
 
                     if ancho_texto > 0:
-                        coincidencia = max(
-                            0,
-                            min(tx1, gx1) - max(tx0, gx0)
-                        )
+                        coincidencia = max(0, min(tx1, gx1) - max(tx0, gx0))
 
                         proporcion = coincidencia / ancho_texto
 
-                        cerca_del_texto = (
-                            ty1 - 5 <= gy0 <= ty1 + 4
-                        )
+                        cerca_del_texto = ty1 - 5 <= gy0 <= ty1 + 4
 
                         if proporcion >= 0.6 and cerca_del_texto:
                             esta_subrayado = True
@@ -170,7 +165,7 @@ def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
 
                 elif operacion["tipo"] == "rectangulo":
                     x0, y0, x1, y1 = operacion["coordenadas"]
-                    
+
                     if y1 - y0 > 3:
                         continue
 
@@ -189,16 +184,11 @@ def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
                 if ancho_texto <= 0:
                     continue
 
-                coincidencia = max(
-                    0,
-                    min(tx1, fin_linea) - max(tx0, inicio_linea)
-                )
+                coincidencia = max(0, min(tx1, fin_linea) - max(tx0, inicio_linea))
 
                 proporcion = coincidencia / ancho_texto
 
-                cerca_del_texto = (
-                    ty1 - 5 <= y0 <= ty1 + 4
-                )
+                cerca_del_texto = ty1 - 5 <= y0 <= ty1 + 4
 
                 if proporcion >= 0.6 and cerca_del_texto:
                     esta_subrayado = True
@@ -208,12 +198,10 @@ def detectar_subrayados(ruta_pdf: Path) -> list[dict]:
                 break
 
         texto["esta_subrayado"] = esta_subrayado
-
     return textos
 
 
-
-# 4. INTEGRACIÓN DE ELEMENTOS DEL PDF
+# INTEGRACIÓN DE ELEMENTOS DEL PDF
 def extraer_elementos_pdf(ruta_pdf: Path) -> dict:
     """Agrupa la información textual y gráfica del PDF."""
 
@@ -223,7 +211,7 @@ def extraer_elementos_pdf(ruta_pdf: Path) -> dict:
     }
 
 
-# EJECUCIÓN INDIVIDUAL
+# Main para pruebas rápidas
 if __name__ == "__main__":
 
     raiz_backend = Path(__file__).resolve().parents[2]

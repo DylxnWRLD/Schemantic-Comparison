@@ -30,7 +30,6 @@ def obtener_celdas(graficos: list[dict]) -> list[dict]:
             )
 
     # Descartar rectángulos contenedores (marcos de página o paneles).
-    # No son celdas, aunque el PDF los represente como rectángulos.
     reales = []
     for i, celda in enumerate(celdas):
         x0, y0, x1, y1 = celda["coordenadas"]
@@ -158,7 +157,7 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
             default=0,
         )
 
-        # 1. Asociar textos con sus celdas
+        # Asociar textos con sus celdas
         atributos = []
         textos_asociados = set()
 
@@ -186,7 +185,7 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
                     textos_asociados.add(indice)
                     break
 
-        # 2. Buscar el encabezado de la relación
+        # Buscar el encabezado de la relación
         candidatos = []
 
         for indice, texto in enumerate(textos):
@@ -215,10 +214,10 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
             key=lambda texto: texto["coordenadas"][1],
         )
 
-        # 3. Ordenar los atributos
+        # Ordenar los atributos
         atributos.sort(key=lambda atributo: atributo["coordenadas"][0])
 
-        # 4. Construir la relación
+        # Construir la relación
         relaciones.append(
             {
                 "nombre": encabezado["texto"],
@@ -238,6 +237,7 @@ def detectar_relaciones(ruta_pdf: Path) -> list[dict]:
     return relaciones
 
 
+# Main para pruebas rápidas
 if __name__ == "__main__":
     raiz_backend = Path(__file__).resolve().parents[2]
     ruta_pdf = raiz_backend / "tests" / "EjemploEsquema4.pdf"

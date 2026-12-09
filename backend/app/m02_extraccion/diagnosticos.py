@@ -1,6 +1,4 @@
 """Diagnósticos observables de extracción e interpretación de esquemas.
-
-DIAG-07 se reserva para M-03, al construir el grafo.
 """
 
 NIVELES = {
@@ -13,7 +11,6 @@ NIVELES = {
     "DIAG-07": "advertencia",
 }
 
-
 def crear_diagnostico(codigo: str, alcance: dict, descripcion: str) -> dict:
     """Construye d_p = (Codigo, Nivel, Alcance, Desc) de forma serializable."""
     if codigo not in NIVELES:
@@ -24,7 +21,6 @@ def crear_diagnostico(codigo: str, alcance: dict, descripcion: str) -> dict:
         "alcance": alcance,
         "descripcion": descripcion,
     }
-
 
 def generar_diagnosticos(relaciones: list[dict], validacion: dict) -> list[dict]:
     """Genera DIAG-01 a DIAG-06 basados exclusivamente en evidencias de M-02."""
@@ -76,7 +72,7 @@ def generar_diagnosticos(relaciones: list[dict], validacion: dict) -> list[dict]
             )
             if "ambiguo" in estados:
                 # El detector ya proporciona las alternativas geométricas
-                # del extremo ambiguo. Conservarlas en el alcance permite
+                #  del extremo ambiguo. Conservarlas en el alcance permite
                 # presentarlas también en M-05 sin volver a analizar el PDF.
                 partes = []
                 if estados[0] == "ambiguo":
@@ -140,5 +136,5 @@ def generar_diagnosticos(relaciones: list[dict], validacion: dict) -> list[dict]
                     "El atributo de destino de la referencia no presenta la marca de llave primaria (subrayado).",
                 )
             )
-
+            
     return diagnosticos

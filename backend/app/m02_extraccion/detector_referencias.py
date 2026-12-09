@@ -5,8 +5,7 @@ from .extraccion_pdf import extraer_graficos
 from .detector_relaciones import detectar_relaciones
 
 
-# 1. UTILIDADES GEOMÉTRICAS
-
+# UTILIDADES GEOMÉTRICAS
 def distancia_a_rectangulo(punto, rectangulo):
     x, y = punto
     x0, y0, x1, y1 = rectangulo
@@ -17,8 +16,7 @@ def distancia_entre_puntos(a, b):
     return hypot(a[0] - b[0], a[1] - b[1])
 
 
-# 2. CONEXIONES VECTORIALES
-
+# CONEXIONES VECTORIALES
 def detectar_conexiones(ruta_pdf: Path) -> list[dict]:
     """Obtiene conexiones candidatas. Una línea no es automáticamente una referencia."""
     conexiones = []
@@ -45,7 +43,8 @@ def detectar_conexiones(ruta_pdf: Path) -> list[dict]:
                 op["tipo"] == "rectangulo" for op in grafico["operaciones"]
             ):
                 rect = next(
-                    op["coordenadas"] for op in grafico["operaciones"]
+                    op["coordenadas"]
+                    for op in grafico["operaciones"]
                     if op["tipo"] == "rectangulo"
                 )
                 fin = segmentos[0]["fin"]
@@ -60,20 +59,21 @@ def detectar_conexiones(ruta_pdf: Path) -> list[dict]:
         else:
             continue
 
-        conexiones.append({
-            "pagina": grafico["pagina"],
-            "indice_grafico": grafico["indice"],
-            "segmentos": segmentos,
-            "inicio": inicio,
-            "fin": fin,
-            "punta_integrada": integrada,
-        })
+        conexiones.append(
+            {
+                "pagina": grafico["pagina"],
+                "indice_grafico": grafico["indice"],
+                "segmentos": segmentos,
+                "inicio": inicio,
+                "fin": fin,
+                "punta_integrada": integrada,
+            }
+        )
 
     return conexiones
 
 
-# 3. PUNTAS DE FLECHA
-
+# PUNTAS DE FLECHA
 def detectar_puntas_flecha(graficos: list[dict]) -> list[dict]:
     puntas = []
     for grafico in graficos:
@@ -85,10 +85,12 @@ def detectar_puntas_flecha(graficos: list[dict]) -> list[dict]:
         segmentos = [op for op in grafico["operaciones"] if op["tipo"] == "linea"]
         if len(segmentos) < 3:
             continue
-        puntas.append({
-            "pagina": grafico["pagina"],
-            "centro": ((x0 + x1) / 2, (y0 + y1) / 2),
-        })
+        puntas.append(
+            {
+                "pagina": grafico["pagina"],
+                "centro": ((x0 + x1) / 2, (y0 + y1) / 2),
+            }
+        )
     return puntas
 
 
@@ -104,8 +106,7 @@ def extremo_con_flecha(conexion: dict, puntas: list[dict], tolerancia=8.0):
     return min(candidatos)[1] if candidatos else None
 
 
-# 4. ASOCIACIÓN DE RELACIONES
-
+# ASOCIACIÓN DE RELACIONES
 def encontrar_relacion(punto, pagina, relaciones, tolerancia=12.0):
     candidatos = []
     for relacion in relaciones:
@@ -131,7 +132,8 @@ def asociar_referencias(ruta_pdf: Path) -> list[dict]:
     for conexion in conexiones:
         pagina = conexion["pagina"]
         punta = (
-            "fin" if conexion["punta_integrada"]
+            "fin"
+            if conexion["punta_integrada"]
             else extremo_con_flecha(conexion, puntas)
         )
         if punta is None:
@@ -152,22 +154,23 @@ def asociar_referencias(ruta_pdf: Path) -> list[dict]:
         if origen is not None and origen is destino:
             continue  # Mantiene el comportamiento previo para autorreferencias.
 
-        resultados.append({
-            "pagina": pagina,
-            "dibujo": conexion["indice_grafico"],
-            "relacion_origen": origen["nombre"] if origen else None,
-            "relacion_destino": destino["nombre"] if destino else None,
-            "punto_origen": punto_origen,
-            "punto_destino": punto_destino,
-            "punta_detectada": True,
-            "estado": "orientada" if origen and destino else "relacion_incompleta",
-        })
+        resultados.append(
+            {
+                "pagina": pagina,
+                "dibujo": conexion["indice_grafico"],
+                "relacion_origen": origen["nombre"] if origen else None,
+                "relacion_destino": destino["nombre"] if destino else None,
+                "punto_origen": punto_origen,
+                "punto_destino": punto_destino,
+                "punta_detectada": True,
+                "estado": "orientada" if origen and destino else "relacion_incompleta",
+            }
+        )
 
     return resultados
 
 
-# 5. ASOCIACIÓN DE ATRIBUTOS
-
+# ASOCIACIÓN DE ATRIBUTOS
 def localizar_atributo(punto, relacion, tolerancia=8.0):
     if punto is None or relacion is None:
         return {"atributo": None, "estado": "sin_asociacion"}
@@ -183,8 +186,7 @@ def localizar_atributo(punto, relacion, tolerancia=8.0):
 
     minima = min(distancia for distancia, _ in distancias)
     candidatos = [
-        atributo for distancia, atributo in distancias
-        if distancia - minima <= 1.0
+        atributo for distancia, atributo in distancias if distancia - minima <= 1.0
     ]
     if len(candidatos) != 1:
         return {
@@ -207,28 +209,30 @@ def asociar_atributos(ruta_pdf: Path) -> list[dict]:
         asociado_origen = localizar_atributo(referencia["punto_origen"], origen)
         asociado_destino = localizar_atributo(referencia["punto_destino"], destino)
 
-        resultados.append({
-            **referencia,
-            "atributo_origen": asociado_origen["atributo"],
-            "atributo_destino": asociado_destino["atributo"],
-            "estado_atributo_origen": asociado_origen["estado"],
-            "estado_atributo_destino": asociado_destino["estado"],
-            "candidatos_origen": asociado_origen.get("candidatos", []),
-            "candidatos_destino": asociado_destino.get("candidatos", []),
-        })
+        resultados.append(
+            {
+                **referencia,
+                "atributo_origen": asociado_origen["atributo"],
+                "atributo_destino": asociado_destino["atributo"],
+                "estado_atributo_origen": asociado_origen["estado"],
+                "estado_atributo_destino": asociado_destino["estado"],
+                "candidatos_origen": asociado_origen.get("candidatos", []),
+                "candidatos_destino": asociado_destino.get("candidatos", []),
+            }
+        )
 
     return resultados
 
 
-# 6. VALIDACIÓN
-
+# VALIDACIÓN
 def validar_referencias(ruta_pdf: Path) -> dict:
     """Valida evidencias tipográficas conservando referencias incompletas."""
     relaciones = detectar_relaciones(ruta_pdf)
     referencias = asociar_atributos(ruta_pdf)
     indice = {
         (r["pagina"], r["nombre"], a["nombre"]): a
-        for r in relaciones for a in r["atributos"]
+        for r in relaciones
+        for a in r["atributos"]
     }
 
     resultados = []
@@ -237,10 +241,14 @@ def validar_referencias(ruta_pdf: Path) -> dict:
     for referencia in referencias:
         pagina = referencia["pagina"]
         origen_id = (
-            pagina, referencia["relacion_origen"], referencia["atributo_origen"]
+            pagina,
+            referencia["relacion_origen"],
+            referencia["atributo_origen"],
         )
         destino_id = (
-            pagina, referencia["relacion_destino"], referencia["atributo_destino"]
+            pagina,
+            referencia["relacion_destino"],
+            referencia["atributo_destino"],
         )
         origen = indice.get(origen_id)
         destino = indice.get(destino_id)
@@ -265,31 +273,35 @@ def validar_referencias(ruta_pdf: Path) -> dict:
             if not pk_destino:
                 observaciones.append("El atributo de destino no está marcado como PK.")
 
-        resultados.append({
-            **referencia,
-            "conexion_completa": completa,
-            "cursiva_origen": cursiva,
-            "pk_destino": pk_destino,
-            "observaciones": observaciones,
-        })
+        resultados.append(
+            {
+                **referencia,
+                "conexion_completa": completa,
+                "cursiva_origen": cursiva,
+                "pk_destino": pk_destino,
+                "observaciones": observaciones,
+            }
+        )
 
     fk_sin_referencia = []
     for identificador, atributo in indice.items():
         if atributo["es_fk"] and identificador not in fk_con_referencia:
             pagina, relacion, nombre = identificador
-            fk_sin_referencia.append({
-                "pagina": pagina,
-                "relacion": relacion,
-                "atributo": nombre,
-                "observacion": (
-                    "Marcado en cursiva sin una referencia "
-                    "geométrica completa identificada."
-                ),
-            })
+            fk_sin_referencia.append(
+                {
+                    "pagina": pagina,
+                    "relacion": relacion,
+                    "atributo": nombre,
+                    "observacion": (
+                        "Marcado en cursiva sin una referencia "
+                        "geométrica completa identificada."
+                    ),
+                }
+            )
 
     return {"referencias": resultados, "fk_sin_referencia": fk_sin_referencia}
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     raiz_backend = Path(__file__).resolve().parents[2]
     ruta_pdf = raiz_backend / "tests" / "diag" / "DIAG 03.pdf"
@@ -298,9 +310,13 @@ if __name__ == "__main__":
     print("\n--- REFERENCIAS ---")
     for referencia in resultado["referencias"]:
         print(
-            referencia["relacion_origen"], referencia["atributo_origen"], "→",
-            referencia["relacion_destino"], referencia["atributo_destino"],
-            "| Completa:", referencia["conexion_completa"],
+            referencia["relacion_origen"],
+            referencia["atributo_origen"],
+            "→",
+            referencia["relacion_destino"],
+            referencia["atributo_destino"],
+            "| Completa:",
+            referencia["conexion_completa"],
         )
     print("\n--- FK SIN REFERENCIA ---")
     for atributo in resultado["fk_sin_referencia"]:
