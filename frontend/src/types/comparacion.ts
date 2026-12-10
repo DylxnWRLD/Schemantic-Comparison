@@ -1,10 +1,6 @@
 /*
- * Resultados de M-04.
- *
- * Representa la salida de consolidar_hallazgos()
- * y clasificar_resultados().
- *
- * No incorpora nuevas reglas de comparación.
+ * Define los tipos y estructuras de los resultados de M-04
+ * utilizados en el frontend.
  */
 
 export type Evidencias = Record<string, unknown>;

@@ -153,7 +153,7 @@ export async function extraerEsquemas(
         mensaje = error.detail;
       }
     } catch {
-      // Mantener el mensaje general.
+
     }
 
     throw new Error(mensaje);
