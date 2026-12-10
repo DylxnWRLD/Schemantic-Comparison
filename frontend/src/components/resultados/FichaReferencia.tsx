@@ -1,4 +1,3 @@
-
 import type { GrafoSerializado } from "../../types/grafo";
 import {
     nombreReferenciaVisible,

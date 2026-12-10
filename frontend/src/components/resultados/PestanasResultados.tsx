@@ -1,5 +1,15 @@
-import { CATEGORIAS, type Categoria, type RegistroVista } from "./types";
-type Props = { registros: RegistroVista[]; categoriaActual: Categoria; cambiarCategoria: (categoria: Categoria) => void };
+import { 
+    CATEGORIAS, 
+    type Categoria, 
+    type RegistroVista 
+} from "./types";
+
+type Props = { 
+    registros: RegistroVista[]; 
+    categoriaActual: Categoria; 
+    cambiarCategoria: (categoria: Categoria) => void 
+};
+
 export default function PestanasResultados({ registros, categoriaActual, cambiarCategoria }: Props) {
     return (
         <nav

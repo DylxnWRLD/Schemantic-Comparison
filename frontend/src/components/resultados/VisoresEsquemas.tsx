@@ -1,4 +1,3 @@
-
 import type { GrafoSerializado } from "../../types/grafo";
 import type { RegistroVista } from "./types";
 import EsquemaReconstruido from "../EsquemaReconstruido";

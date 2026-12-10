@@ -3,8 +3,12 @@ import type { GrafoSerializado } from "../../types/grafo";
 import ItemResultado from "./ItemResultado";
 
 type Props = {
-    categoriaActual: Categoria; componenteActual: string; cambiarComponente: (componente: string) => void;
-    componentesDisponibles: ComponenteVista[]; registrosFiltrados: RegistroVista[]; total: number;
+    categoriaActual: Categoria; 
+    componenteActual: string; 
+    cambiarComponente: (componente: string) => void;
+    componentesDisponibles: ComponenteVista[]; 
+    registrosFiltrados: RegistroVista[]; 
+    total: number;
     seleccionado: RegistroVista | null; seleccionar: (id: string) => void;
     grafoA: GrafoSerializado | null; grafoB: GrafoSerializado | null;
 };

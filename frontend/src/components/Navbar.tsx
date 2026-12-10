@@ -35,7 +35,7 @@ function Navbar({ paginaActual, volver }: NavbarProps) {
             )}
 
             <div className="navbar-titulo">
-                COMPARADOR DE ESQUEMAS RELACIONALES
+                Schemantic Comparison
             </div>
 
             <div className="navbar-indicador">

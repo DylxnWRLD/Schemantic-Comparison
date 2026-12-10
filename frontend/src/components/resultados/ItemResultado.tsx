@@ -1,4 +1,3 @@
-
 import type { RegistroVista } from "./types";
 import type { GrafoSerializado } from "../../types/grafo";
 import {

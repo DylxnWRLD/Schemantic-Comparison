@@ -1,4 +1,3 @@
-
 import type { ResultadoComparacion } from "../../types/comparacion";
 import type { GrafoSerializado } from "../../types/grafo";
 import type { ComponenteVista, RegistroVista } from "./types";
@@ -48,10 +47,6 @@ function normalizarComponente(valor: string): ComponenteVista {
 /*
  * Convierte los resultados estructurados de R_comp
  * al formato requerido por la interfaz.
- *
- * No crea correspondencias ni divergencias nuevas.
- * No modifica las clasificaciones originales.
- * No genera explicaciones de M-05.
  */
 export function obtenerRegistros(
     comparacion: ResultadoComparacion | null
@@ -62,10 +57,7 @@ export function obtenerRegistros(
 
     const registros: RegistroVista[] = [];
 
-    // ==========================================
     // 1. CORRESPONDENCIAS CONSOLIDADAS: C_cons
-    // ==========================================
-
     const fuentesCorrespondencias = [
         {
             componente: "REL" as const,
@@ -96,10 +88,7 @@ export function obtenerRegistros(
         });
     }
 
-    // ==========================================
     // 2. DIVERGENCIAS CONSOLIDADAS: D_cons
-    // ==========================================
-
     comparacion.D_cons.forEach((divergencia, indice) => {
         registros.push({
             id: `D-${indice}`,
@@ -115,10 +104,7 @@ export function obtenerRegistros(
         });
     });
 
-    // ==========================================
     // 3. SIN CORRESPONDENCIA CONSOLIDADA: SC
-    // ==========================================
-
     comparacion.SC.sin_correspondencia_consolidada_a.forEach(
         (elemento, indice) => {
             registros.push({
@@ -147,10 +133,7 @@ export function obtenerRegistros(
         }
     );
 
-    // ==========================================
     // 4. ASOCIACIONES INCIERTAS: I_comp
-    // ==========================================
-
     const fuentesInciertas = [
         {
             componente: "REL" as const,
@@ -212,8 +195,6 @@ export function obtenerRegistros(
         });
 
     for (const registro of registros) {
-        // SC: la taxonomía original conserva elemento_a incluso para el
-        // esquema B; evidencia.esquema determina el lado correcto.
         if (registro.categoria === "Sin correspondencia") {
 
             const lado = registro.elementoA !== null ? "A" : "B";
@@ -321,9 +302,7 @@ export function obtenerRegistros(
     return registros;
 }
 
-// ==========================================
 // IDENTIFICACIÓN VISUAL DE COMPONENTES
-// ==========================================
 
 // Se utiliza especialmente para identificar
 // relaciones y atributos provenientes de SC.
@@ -347,7 +326,6 @@ function componenteDeElemento(
 }
 
 // Determina qué componente debe mostrar el filtro.
-// No modifica los datos originales de R_comp.
 export function componenteVisible(
     registro: RegistroVista,
     grafoA: GrafoSerializado | null,
