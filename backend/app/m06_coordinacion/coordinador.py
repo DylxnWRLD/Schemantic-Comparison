@@ -2,7 +2,6 @@
 
 import asyncio
 from pathlib import Path
-
 import networkx as nx
 
 # M-02: Extracción
@@ -71,44 +70,32 @@ def coordinar_retroalimentacion(resultado: dict) -> dict:
     retroalimentación específica y complementaria.
     """
 
-    # Fase 3.3.1: recepción y preparación de resultados
-
+    # Recepción y preparación de resultados
     preparados = preparar_resultados(resultado)
 
-    # Fase 3.3.2: asociación de plantillas
-
+    # Asociación de plantillas
     catalogo = cargar_catalogo()
-
     seleccion = seleccionar_plantillas(
         preparados,
         catalogo,
     )
 
-    # Fase 3.3.3: generación de retroalimentación específica
-
+    # Generación de retroalimentación específica
     retroalimentacion = generar_retroalimentacion_especifica(seleccion)
 
     # Retroalimentación para SC y asociaciones inciertas
-
     complementaria = generar_retroalimentacion_complementaria(
         resultado,
         catalogo,
     )
-
     retroalimentacion["explicaciones"].extend(complementaria["explicaciones"])
-
     retroalimentacion["pendientes"].extend(complementaria["pendientes"])
 
     # Diagnósticos de integración
-
     print("[M-05] Clasificaciones preparadas:", len(preparados["hallazgos_preparados"]))
-
     print("[M-05] Plantillas asociadas:", len(seleccion["plantillas_asociadas"]))
-
     print("[M-05] Hallazgos sin plantilla:", len(seleccion["sin_plantilla"]))
-
     print("[M-05] Explicaciones generadas:", len(retroalimentacion["explicaciones"]))
-
     print("[M-05] Explicaciones pendientes:", len(retroalimentacion["pendientes"]))
 
     for pendiente in retroalimentacion["pendientes"]:
@@ -124,7 +111,6 @@ def coordinar_comparacion(
     """Ejecuta M-04 y M-05 después de recibir los grafos confirmados."""
 
     # M-04: correspondencias candidatas entre relaciones
-
     candidatas_relaciones = generar_correspondencias_candidatas(
         grafo_a,
         grafo_b,
@@ -132,7 +118,6 @@ def coordinar_comparacion(
     )
 
     # M-04: correspondencias candidatas entre atributos
-
     candidatas_atributos = generar_correspondencias_candidatas_atributos(
         grafo_a,
         grafo_b,
@@ -141,7 +126,6 @@ def coordinar_comparacion(
     )
 
     # M-04: comparación de dependencias
-
     evidencias = comparar_dependencias(
         grafo_a,
         grafo_b,
@@ -150,7 +134,6 @@ def coordinar_comparacion(
     )
 
     # M-04: consolidación y clasificación
-
     resultado = consolidar_hallazgos(
         grafo_a,
         grafo_b,
@@ -160,17 +143,11 @@ def coordinar_comparacion(
     )
 
     # M-05: generación de retroalimentación
-
     resultado["retroalimentacion_especifica"] = coordinar_retroalimentacion(resultado)
-
     return resultado
 
 
-# ============================================================
-# EXTRACCIÓN CON PROGRESO
-# ============================================================
-
-
+# EXTRACCIÓN CON PROGRESO (Pantalla de extracción y barra de progreso)
 async def coordinar_extraccion_progreso(
     ruta_a,
     ruta_b,
@@ -181,9 +158,7 @@ async def coordinar_extraccion_progreso(
     Ejecuta M-02 y M-03 notificando el inicio y
     la finalización de cada operación.
     """
-
     async def ejecutar(codigo, operacion, *args):
-
         yield {
             "tipo": "inicio",
             "paso": codigo,
@@ -203,7 +178,6 @@ async def coordinar_extraccion_progreso(
     valores = {}
 
     # M-02: interpretación de ambos esquemas
-
     for codigo, funcion, argumentos, llave in (
         ("interpretar_a", interpretar_esquema, (ruta_a,), "esquemaA"),
         ("interpretar_b", interpretar_esquema, (ruta_b,), "esquemaB"),
@@ -224,7 +198,6 @@ async def coordinar_extraccion_progreso(
     valores["esquemaB"]["documento"] = nombre_b
 
     # M-03: construcción y serialización de grafos
-
     for codigo, llave, salida in (
         ("modelar_a", "esquemaA", "grafoA"),
         ("modelar_b", "esquemaB", "grafoB"),
@@ -242,7 +215,6 @@ async def coordinar_extraccion_progreso(
             yield evento
 
     # Resultado de extracción y modelado
-
     yield {
         "tipo": "resultado",
         "datos": {
@@ -254,24 +226,19 @@ async def coordinar_extraccion_progreso(
     }
 
 
-# ============================================================
 # COMPARACIÓN CON PROGRESO
-# ============================================================
-
-
 async def coordinar_comparacion_progreso(
     grafo_a,
     grafo_b,
 ):
     """
     Ejecuta M-04 y M-05.
-
+    
     Conserva los eventos de progreso existentes y
     devuelve los resultados junto con la retroalimentación.
     """
 
     # M-04: correspondencias candidatas entre relaciones
-
     yield {
         "tipo": "inicio",
         "paso": "candidatas_relaciones",
@@ -290,7 +257,6 @@ async def coordinar_comparacion_progreso(
     }
 
     # M-04: correspondencias candidatas entre atributos
-
     yield {
         "tipo": "inicio",
         "paso": "candidatas_atributos",
@@ -310,7 +276,6 @@ async def coordinar_comparacion_progreso(
     }
 
     # M-04: comparación de dependencias
-
     yield {
         "tipo": "inicio",
         "paso": "dependencias",
@@ -330,7 +295,6 @@ async def coordinar_comparacion_progreso(
     }
 
     # M-04: consolidación y clasificación
-
     yield {
         "tipo": "inicio",
         "paso": "consolidacion_clasificacion",
@@ -351,18 +315,15 @@ async def coordinar_comparacion_progreso(
     }
 
     # M-05: generación de retroalimentación explicable
-
     retroalimentacion = await asyncio.to_thread(
         coordinar_retroalimentacion,
         resultado,
     )
 
     # Incorporar M-05 sin modificar los hallazgos originales de M-04
-
     resultado["retroalimentacion_especifica"] = retroalimentacion
 
     # Resultado final para el frontend
-
     yield {
         "tipo": "resultado",
         "datos": resultado,
