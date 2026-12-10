@@ -1,9 +1,6 @@
-
 /*
- * Representación auxiliar del grafo de M-03.
- *
- * El grafo principal sigue siendo nx.MultiDiGraph
- * en el backend Python.
+ * Define la estructura del grafo serializado de M-03
+ * utilizada en el frontend.
  */
 
 // Vértice que representa una relación.
@@ -65,7 +62,7 @@ export type MetadatosGrafo = {
     dependencias_funcionales_observables: Record<string, unknown>[];
 };
 
-// Estructura generada por nx.node_link_data().
+// Estructura JSON del grafo generada mediante nx.node_link_data().
 export type GrafoSerializado = {
     directed: boolean;
     multigraph: boolean;

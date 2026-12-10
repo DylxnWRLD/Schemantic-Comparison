@@ -1,4 +1,3 @@
-
 import type { EsquemaExtraido } from "../types/esquema";
 import type { GrafoSerializado } from "../types/grafo";
 import type { ResultadoComparacion } from "../types/comparacion";

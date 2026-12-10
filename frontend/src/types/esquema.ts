@@ -1,5 +1,9 @@
+/*
+ * Define los tipos y estructuras de los esquemas relacionales
+ * extraídos por M-02 y utilizados en el frontend.
+ */
 
-/* ATRIBUTOS DE UNA RELACIÓN */
+// ATRIBUTOS DE UNA RELACIÓN 
 export type Atributo = {
     nombre: string;
     es_pk: boolean;
@@ -8,7 +12,7 @@ export type Atributo = {
     estado_fk?: string;
 };
 
-/* RELACIONES DEL ESQUEMA */
+// RELACIONES DEL ESQUEMA
 export type Relacion = {
     nombre: string;
     pagina: number;
@@ -17,7 +21,7 @@ export type Relacion = {
     coordenadas?: number[] | null;
 };
 
-/* DEPENDENCIAS REFERENCIALES */
+// DEPENDENCIAS REFERENCIALES
 export type Referencia = {
     pagina: number;
     relacion_origen: string | null;
@@ -28,7 +32,7 @@ export type Referencia = {
     evidencia: Record<string, unknown>;
 };
 
-/* DIAGNÓSTICOS */
+// DIAGNÓSTICOS
 export type Diagnostico = {
     codigo: string;
     nivel: string;
@@ -36,7 +40,7 @@ export type Diagnostico = {
     descripcion: string;
 };
 
-/* ESQUEMA EXTRAÍDO POR M-02 */
+// ESQUEMA EXTRAÍDO POR M-02
 export type EsquemaExtraido = {
     documento: string;
     relaciones: Relacion[];

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import type { EsquemaExtraido } from "../types/esquema";
@@ -63,7 +62,6 @@ function Extraccion({
         setMostrarConfirmacion(false);
         confirmarExtraccion();
     }
-
 
     // Crear la URL temporal del documento.
     useEffect(() => {
