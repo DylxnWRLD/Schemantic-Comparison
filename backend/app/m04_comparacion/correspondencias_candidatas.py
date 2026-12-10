@@ -1,16 +1,13 @@
-"""M-04, fase 3: integración de evidencias y candidatas exploratorias.
+"""
+Fase 3: Integración de evidencias y selección de correspondencias candidatas
+entre relaciones.
 
-La tesis define C y las evidencias pero aún no formaliza candidato(...).
-Esta versión permite evaluar el caso de estudio SIN asignar pesos o declarar
-correspondencias definitivas. Selecciona unión de: evidencia semántica
-respaldada, mejor evidencia estructural y mejor evidencia léxica (con empates)
-para cada relación en A y B. Conserva la procedencia de la selección.
+Integra evidencias semánticas y máximos léxicos y estructurales
+de ambos esquemas, conservando los empates y los criterios de selección.
 """
 
 from __future__ import annotations
-
 import networkx as nx
-
 from app.m04_comparacion.comparacion_lexica import comparar_nombres_relaciones
 from app.m04_comparacion.comparacion_estructural import comparar_estructuras_relaciones
 
@@ -22,7 +19,7 @@ def generar_correspondencias_candidatas(
     consultar_semantica: bool = True,
     evidencias_semanticas: dict | None = None,
 ) -> list[dict]:
-    """Genera alternativas preliminares: no consolida ni confirma equivalencias."""
+    """Genera alternativas preliminares de correspondencias entre relaciones de ambos esquemas."""
     lexicos = comparar_nombres_relaciones(
         grafo_a,
         grafo_b,
@@ -43,13 +40,13 @@ def generar_correspondencias_candidatas(
     def agregar(par: tuple[str, str], razon: str) -> None:
         razones.setdefault(par, set()).add(razon)
 
-    # Evidencia semántica respaldada: se conserva incluso sin semejanza textual.
+    # Evidencia semántica respaldada
     for r in lexicos:
         if r["puntuacion_semantica"] is not None:
             agregar((r["elemento_a"], r["elemento_b"]), "evidencia_semantica")
 
-    # Ranking por canal y por lado. No se suman medidas heterogéneas.
-    # Se conservan empates y los mejores de ambos lados para no forzar 1:1.
+    # Selección de máximos por criterio y por cada lado, sin combinar medidas
+    # de distinta naturaleza. Se conservan los empates sin imponer asignaciones 1:1.
     for canal, registros, campo in (
         ("mejor_similitud_lexica", lexicos, "similitud_lexica"),
         ("mejor_coincidencia_estructural", estructurales, "cantidad_coincidencias"),
@@ -93,14 +90,13 @@ def generar_correspondencias_candidatas(
         )
     return candidatas
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     from pathlib import Path
     from app.m02_extraccion.interpretador_esquema import interpretar_esquema
     from app.m03_modelado.constructor_grafo import construir_grafo
 
     raiz = Path(__file__).resolve().parents[2]
-    # Cambia únicamente los archivos de prueba.
     archivo_a = "EjemploEsquema.pdf"
     archivo_b = "EjemploEsquema2.pdf"
     rutas = [raiz / "tests" / nombre for nombre in (archivo_a, archivo_b)]

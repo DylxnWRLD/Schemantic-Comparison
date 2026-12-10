@@ -1,19 +1,15 @@
 """M-04, fase 4: comparación detallada de atributos.
 
 Se analizan TODOS los pares de atributos de cada correspondencia candidata
-entre relaciones (sección 1.2.4 de la tesis). Se conservan las evidencias
-léxicas, semánticas cuando existan, y de participación en llaves. Esta fase
-NO selecciona equivalencias definitivas ni clasifica divergencias COR/DIV.
+entre relaciones. Se conservan las evidencias
+léxicas, semánticas cuando existan, y de participación en llaves. 
 
-Entrada: dos nx.MultiDiGraph generados por M-03 y la lista de candidatas
-producida por M-04, fase 3.
+Recibe dos grafos generados por M-03 y la lista de relaciones candidatas
 """
 
 from __future__ import annotations
-
 from itertools import product
 from typing import Any, Mapping
-
 import networkx as nx
 
 from app.m04_comparacion.comparacion_lexica import (
@@ -72,15 +68,6 @@ def comparar_atributos(
     consultar_semantica: bool = False,
 ) -> list[dict]:
     """Contrasta atributos de cada pareja de relaciones candidata.
-
-    `evidencias_semanticas` es opcional, indexado por los identificadores de
-    ATRIBUTOS: {(id_atr_a, id_atr_b): {"tipo": "equivalencia" |
-    "relacion_semantica", "fuente": "...", "detalle": ...}}.
-
-    Si consultar_semantica=True, consulta el adaptador compartido. No puede
-    combinarse con evidencias_semanticas proporcionadas externamente.
-    Sin evidencia, Psem=None. No inventa sinonimias ni decide qué atributo
-    corresponde con cuál: esa selección se hará en la consolidación.
     """
     if not isinstance(grafo_a, nx.MultiDiGraph) or not isinstance(
         grafo_b, nx.MultiDiGraph
@@ -173,7 +160,7 @@ def comparar_atributos(
         )
     return resultados
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     from pathlib import Path
     from app.m02_extraccion.interpretador_esquema import interpretar_esquema
@@ -183,7 +170,6 @@ if __name__ == "__main__":
     )
 
     raiz = Path(__file__).resolve().parents[2]
-    # Cambia únicamente estos dos archivos ubicados en backend/tests/.
     archivo_a = "EjemploEsquema.pdf"
     archivo_b = "EjemploEsquema2.pdf"
     rutas = [raiz / "tests" / nombre for nombre in (archivo_a, archivo_b)]

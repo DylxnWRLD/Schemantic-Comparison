@@ -1,8 +1,6 @@
-"""M-04: asociación de hallazgos con la taxonomía del capítulo 3.
-
+"""M-04: asociación de hallazgos con la taxonomía definida en el capítulo 3.
 No modifica la consolidación, no selecciona plantillas de M-05 y no
-confirma equivalencias. Los criterios aún no evaluables quedan pendientes.
-El catálogo JSON es copia literal de las filas del Excel proporcionado.
+confirma equivalencias.
 """
 
 from __future__ import annotations
@@ -89,9 +87,7 @@ def clasificar_resultados(
     candidatas_atributos=(),
     catalogo_ruta=CATALOGO,
 ):
-    """Adjunta `clasificaciones_taxonomia` a R_comp sin alterar C_cons/D_cons/SC/I_comp.
-
-    Solo asigna un código cuando sus condiciones pueden verificarse con la
+    """Solo asigna un código cuando sus condiciones pueden verificarse con la
     información disponible. 'Pendiente' significa que no se ha probado la
     condición, NO que sea falsa. La taxonomía no convierte una candidata en
     correspondencia confirmada.
@@ -129,7 +125,7 @@ def clasificar_resultados(
         entregados.add(marca)
         registrar(corpus[grupo], mapa, codigo, tipo, a, b, evidencia, estado)
 
-    # CORR: los códigos denotan tipos de evidencia y NO validan equivalencias.
+    # CORR: los códigos representan tipos de evidencia y NO validan equivalencias.
     for r in rels:
         a, b = r["elemento_a"], r["elemento_b"]
         na, nb = grafo_a.nodes[a]["nombre"], grafo_b.nodes[b]["nombre"]
@@ -296,7 +292,7 @@ def clasificar_resultados(
                 {"roles_a": roles_a, "roles_b": roles_b},
             )
 
-    # REF conservada por la fase 6: la dirección ya fue verificada allí.
+    # Clasificación de correspondencias referenciales (CORR-07)
     for r in refs:
         reg(
             "correspondencias",
@@ -376,7 +372,7 @@ def clasificar_resultados(
                 {"determinados_a": nda, "determinados_b": ndb},
             )
 
-    # Comparación global de cardinalidad de REL: no significa omisión.
+    # Comparación global de cardinalidad de REL
     total_a = sum(d.get("tipo") == "relacion" for _, d in grafo_a.nodes(data=True))
     total_b = sum(d.get("tipo") == "relacion" for _, d in grafo_b.nodes(data=True))
     if total_a != total_b:
@@ -390,8 +386,7 @@ def clasificar_resultados(
             {"total_a": total_a, "total_b": total_b},
         )
 
-    # SC solo cuando el elemento no tiene ni una sola candidata.
-    # Elementos con candidatas no consolidadas pertenecen a I_comp, no a SC.
+    # Sin correspondencia solo cuando el elemento no tiene ni una sola candidata.
     ca_rel = {(c["elemento_a"], c["elemento_b"]) for c in candidatas_relaciones}
     ca_atr = {(c["elemento_a"], c["elemento_b"]) for c in candidatas_atributos}
     for lado, g in (("A", grafo_a), ("B", grafo_b)):
@@ -420,7 +415,7 @@ def clasificar_resultados(
                 "sin_candidata_observable_no_equivalencia_descartada",
             )
 
-    # Diagnósticos ya asignados por M-02/M-03: se conservan sin reinterpretar.
+    # Diagnósticos ya asignados por M-02/M-03, se conservan sin reinterpretar.
     cat_diag = {r["Código"]: r for r in catalogos["diagnosticos"]}
     for lado, registros in (
         ("A", resultado.get("D_A", [])),
@@ -447,7 +442,7 @@ def clasificar_resultados(
                     }
                 )
 
-    # Un hallazgo anterior sin traducción directa NO se descarta.
+    # Conservación de divergencias sin clasificación taxonómica
     traducciones = {
         "diferencia_cantidad_atributos": {"DIV-04"},
         "diferencia_composicion_llave_primaria": {"DIV-06"},
@@ -471,8 +466,7 @@ def clasificar_resultados(
                 }
             )
 
-    # Se mantienen sin clasificar las operaciones que no puede verificar
-    # el registro disponible, sin simular DIV-05/10/12/13 y SC-05/06.
+    # Se mantienen sin clasificar los hallazgos que no puede verificar
     codigos_usados = {
         r["codigo"]
         for grupo in ("correspondencias", "divergencias", "sin_correspondencia")

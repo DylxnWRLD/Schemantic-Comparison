@@ -1,12 +1,9 @@
-"""M-04, fase 2: indicadores estructurales preliminares de relaciones.
-
-IE(v) = (|A|, |K|, d_entrada, d_salida, |N|), según cap. 3.
-Se cuentan referencias *entre relaciones*, no aristas de pertenencia.
-La comparación indica coincidencias, sin inferir equivalencias conceptuales.
+"""
+Fase 2: Obtención y comparación de indicadores estructurales de relaciones.
+IE(v) = (|A|, |K|, d_entrada, d_salida, |N|).
 """
 
 from __future__ import annotations
-
 from itertools import product
 import networkx as nx
 
@@ -18,9 +15,8 @@ CAMPOS = (
     "relaciones_vecinas",
 )
 
-
 def obtener_indicadores_estructurales(grafo: nx.MultiDiGraph) -> dict[str, dict]:
-    """Obtiene los cinco indicadores de cada relación, sin modificar el grafo."""
+    """Obtiene los cinco indicadores de cada relación"""
     if not isinstance(grafo, nx.MultiDiGraph):
         raise TypeError("Se esperaba un grafo nx.MultiDiGraph.")
 
@@ -71,9 +67,6 @@ def comparar_estructuras_relaciones(
     grafo_b: nx.MultiDiGraph,
 ) -> list[dict]:
     """Compara todas las parejas de relaciones y devuelve evidencias observables.
-
-    'cantidad_coincidencias' (0..5) es un conteo descriptivo, NO una
-    puntuación semántica ni un umbral de correspondencia.
     """
     indicadores_a = obtener_indicadores_estructurales(grafo_a)
     indicadores_b = obtener_indicadores_estructurales(grafo_b)
@@ -103,14 +96,13 @@ def comparar_estructuras_relaciones(
         )
     return resultados
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     from pathlib import Path
     from app.m02_extraccion.interpretador_esquema import interpretar_esquema
     from app.m03_modelado.constructor_grafo import construir_grafo
 
     raiz = Path(__file__).resolve().parents[2]
-    # Cambia únicamente estos nombres; archivos ubicados en backend/tests/.
     archivo_a = "EjemploEsquema.pdf"
     archivo_b = "EjemploEsquema2.pdf"
     rutas = [raiz / "tests" / nombre for nombre in (archivo_a, archivo_b)]

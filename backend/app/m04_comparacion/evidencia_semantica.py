@@ -1,15 +1,15 @@
-"""M-04: adaptador de recursos semánticos externos.
-
-Expone una única interfaz estable hacia la comparación léxica. Para sustituir
-WordNet, modificar únicamente este archivo y mantener el contrato de salida.
+"""
+Adaptador de recursos semánticos externos para M-04.
+Permite sustituir WordNet sin modificar la lógica de comparación,
+siempre que se conserve la estructura de salida.
 """
 
 from __future__ import annotations
-
 from itertools import product
 from typing import Any
+import networkx as nx
 
-# Punto único de configuración: no requiere modificar comparacion_lexica.py.
+# Punto único de configuración
 RECURSO_SEMANTICO = "wordnet"
 
 
@@ -17,7 +17,7 @@ def _wordnet():
     try:
         from nltk.corpus import wordnet as wn
 
-        # Verificar los corpora de manera explícita para ofrecer un error claro.
+        # Verifica la disponibilidad de los recursos lingüísticos requeridos.
         wn.synsets("estudiante", lang="spa")
         return wn
     except ImportError as exc:
@@ -30,7 +30,7 @@ def _wordnet():
 
 
 def _sentidos(wn: Any, termino: str) -> list[Any]:
-    """Consulta sentidos en español; no infiere sentidos no presentes."""
+    """Consulta sentidos en español"""
     termino = termino.strip().lower().replace(" ", "_")
     if not termino:
         return []
@@ -38,12 +38,14 @@ def _sentidos(wn: Any, termino: str) -> list[Any]:
 
 
 def buscar_evidencia_wordnet(nombre_a: str, nombre_b: str) -> dict | None:
-    """Devuelve evidencia con procedencia o None si WordNet no la respalda.
+    """
+    Obtiene evidencia semántica mediante WordNet y registra su procedencia.
 
-    - 'equivalencia': comparten al menos un synset (sinonimia potencial).
-    - 'relacion_semantica': existe una relación DIRECTA hiperónimo/hipónimo.
-    - Ningún caso: None. No se confunde con ausencia de equivalencia.
-    Los sentidos pueden ser polisémicos: se conservan para revisión contextual.
+    - Equivalencia: los términos comparten al menos un synset.
+    - Relación semántica: existe una relación directa de hiperonimia o hiponimia.
+    - None: no se encontró evidencia semántica.
+
+    La evidencia obtenida no garantiza equivalencia en el contexto del esquema.
     """
     from app.m04_comparacion.comparacion_lexica import normalizar_nombre
 
@@ -98,7 +100,7 @@ def buscar_evidencia_wordnet(nombre_a: str, nombre_b: str) -> dict | None:
 
 
 def recuperar_evidencias_wordnet(grafo_a, grafo_b) -> dict[tuple[str, str], dict]:
-    """Recupera evidencias para pares de vértices relación de dos MultiDiGraph."""
+    """Recupera evidencias para pares de vértices relación de dos grafos."""
     import networkx as nx
 
     if not isinstance(grafo_a, nx.MultiDiGraph) or not isinstance(
@@ -106,7 +108,7 @@ def recuperar_evidencias_wordnet(grafo_a, grafo_b) -> dict[tuple[str, str], dict
     ):
         raise TypeError("Ambas entradas deben ser nx.MultiDiGraph.")
 
-    # Validación anticipada para no fallar a mitad de la comparación.
+    # Validación previa de los recursos semánticos requeridos para la comparación.
     _wordnet()
     relaciones_a = [
         (i, d["nombre"])
@@ -127,13 +129,13 @@ def recuperar_evidencias_wordnet(grafo_a, grafo_b) -> dict[tuple[str, str], dict
 
 
 def recuperar_evidencias_semanticas(grafo_a, grafo_b) -> dict[tuple[str, str], dict]:
-    """Consulta el recurso configurado y devuelve evidencias por pareja.
+    """
+    Consulta el recurso semántico configurado y devuelve evidencias
+    por pareja de elementos, indicando su tipo y procedencia.
 
-    Contrato estable: {(id_a, id_b): {"tipo": "equivalencia" |
-    "relacion_semantica", "fuente": str, ...}}. La ausencia de una pareja
-    indica evidencia insuficiente y deja Psem en None.
-
-    Añadir nuevos proveedores aquí, manteniendo la misma estructura.
+    La ausencia de evidencia mantiene Psem en None.
+    Permite incorporar otros recursos semánticos conservando
+    la misma estructura de salida.
     """
     if RECURSO_SEMANTICO == "wordnet":
         return recuperar_evidencias_wordnet(grafo_a, grafo_b)
@@ -143,15 +145,11 @@ def recuperar_evidencias_semanticas(grafo_a, grafo_b) -> dict[tuple[str, str], d
 def recuperar_evidencias_semanticas_atributos(
     grafo_a, grafo_b, correspondencias_candidatas
 ) -> dict[tuple[str, str], dict]:
-    """Consulta el mismo proveedor para pares de atributos de relaciones candidatas.
-
-    Contrato: {(id_atributo_a, id_atributo_b): evidencia}. Se comprueba
-    el nombre COMPLETO, incluido en identificadores compuestos, sin inferir
-    equivalencias a partir de tokens aislados, como ``id`` o ``nombre``.
     """
-    import networkx as nx
-    from itertools import product
-
+    Obtiene evidencias semánticas entre atributos de relaciones candidatas.
+    Evalúa los nombres completos sin inferir equivalencias
+    a partir de términos aislados.
+    """
     if not isinstance(grafo_a, nx.MultiDiGraph) or not isinstance(
         grafo_b, nx.MultiDiGraph
     ):
@@ -160,7 +158,7 @@ def recuperar_evidencias_semanticas_atributos(
         raise ValueError(f"Recurso semántico no configurado: {RECURSO_SEMANTICO!r}")
     if not correspondencias_candidatas:
         return {}
-    _wordnet()  # Detectar corpus faltantes antes de iniciar.
+    _wordnet()
     evidencia_por_par = {}
     cache_nombres = {}
 

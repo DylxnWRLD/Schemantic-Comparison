@@ -1,18 +1,12 @@
-"""M-04, fase 4: selección exploratoria de candidatas entre atributos.
-
-Reutiliza la comparación detallada de atributos y el criterio bidireccional
-utilizado para las relaciones en fase 3. Las alternativas se conservan por
-*pareja candidata de relaciones*; no se confirman equivalencias ni se fuerzan
-asignaciones 1:1. No se mezclan puntuaciones de naturaleza distinta.
+"""
+Fase 4: Identificación de correspondencias candidatas entre atributos.
+Evalúa los atributos de cada pareja candidata de relaciones.
 """
 
 from __future__ import annotations
-
 from collections import defaultdict
 from typing import Any
-
 import networkx as nx
-
 from app.m04_comparacion.comparacion_atributos import comparar_atributos
 
 CAMPOS_ESTRUCTURALES_ATR = (
@@ -62,20 +56,15 @@ def generar_correspondencias_candidatas_atributos(
     evidencias_semanticas: dict | None = None,
     resultados_comparacion: list[dict] | None = None,
 ) -> list[dict]:
-    """Selecciona candidatas con los mejores valores por canal y por lado.
+    """
+    Selecciona correspondencias candidatas entre atributos mediante
+    evidencias semánticas, máximos léxicos e indicadores estructurales.
 
-    La selección es la unión de:
-    - pares con evidencia semántica respaldada (Psem no es None);
-    - mejores valores de similitud léxica por atributo A y por atributo B;
-    - mayor número de indicadores estructurales coincidentes por A y B.
+    La selección se realiza en ambos sentidos dentro de cada pareja
+    candidata de relaciones, conservando los empates y sin aplicar
+    umbrales, ponderaciones ni asignaciones.
 
-    Los máximos se calculan *dentro de cada pareja de relaciones candidata*.
-    Empates se conservan. No se utilizan umbrales, ponderaciones ni asignación
-    exclusiva: una pareja es candidata, no una correspondencia confirmada.
-
-    `resultados_comparacion` permite reutilizar la fase 4 ya ejecutada sin
-    consultar WordNet otra vez; si se entrega, las otras dos opciones de
-    evidencia semántica deben omitirse.
+    Permite reutilizar los resultados de la comparación detallada de atributos.
     """
     if not isinstance(grafo_a, nx.MultiDiGraph) or not isinstance(
         grafo_b, nx.MultiDiGraph
@@ -124,8 +113,8 @@ def generar_correspondencias_candidatas_atributos(
             if pareja["evidencias"]["puntuacion_semantica"] is not None:
                 razones[par].add("evidencia_semantica")
 
-        # Misma estrategia que la fase 3: ranking independiente por canal
-        # y por cada lado; los empates y las alternativas no se descartan.
+        # Selección de máximos por criterio y por cada lado, conservando los empates
+        # y las asociaciones candidatas alternativas.
         for canal in ("mejor_similitud_lexica", "mejor_coincidencia_estructural"):
             for lado in ("elemento_a", "elemento_b"):
                 agrupadas: dict[str, list[dict]] = defaultdict(list)
@@ -183,7 +172,7 @@ def generar_correspondencias_candidatas_atributos(
             )
     return candidatas
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     from pathlib import Path
     from app.m02_extraccion.interpretador_esquema import interpretar_esquema
@@ -193,7 +182,6 @@ if __name__ == "__main__":
     )
 
     raiz = Path(__file__).resolve().parents[2]
-    # Cambia únicamente los nombres de estos PDF, ubicados en backend/tests/.
     archivo_a = "EjemploEsquema.pdf"
     archivo_b = "EjemploEsquema2.pdf"
     rutas = [raiz / "tests" / nombre for nombre in (archivo_a, archivo_b)]

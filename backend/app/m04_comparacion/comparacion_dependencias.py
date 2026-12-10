@@ -3,11 +3,10 @@
 No decide correspondencias definitivas ni declara errores de diseño.
 Recibe las alternativas de relaciones y atributos de las fases 3 y 4.
 La compatibilidad referencial exige candidatas tanto para relaciones como
-para sus atributos de origen y destino; informa evidencia parcial por separado.
+para sus atributos de origen y destino.
 """
 
 from __future__ import annotations
-
 from itertools import product
 from pathlib import Path
 import networkx as nx
@@ -15,11 +14,11 @@ import networkx as nx
 
 def _validar_grafo(grafo):
     if not isinstance(grafo, nx.MultiDiGraph):
-        raise TypeError("Se esperaba un nx.MultiDiGraph de M-03.")
+        raise TypeError("Se esperaba un grafo dirigido etiquetado de M-03.")
 
 
 def _referencias(grafo: nx.MultiDiGraph) -> list[dict]:
-    """Extrae exclusivamente aristas referenciales; omite pertenencia."""
+    """Extrae exclusivamente aristas referenciales"""
     referencias = []
     for origen, destino, clave, datos in grafo.edges(keys=True, data=True):
         if datos.get("tipo") != "dependencia_referencial":
@@ -70,7 +69,7 @@ def _indice_candidatas(candidatas: list[dict]) -> dict[tuple[str, str], list[dic
 
 
 def _detalle_candidata(indice: dict, par: tuple[str, str]) -> dict:
-    """Evidencia trazable: la presencia de una candidata no implica equivalencia."""
+    """La presencia de una candidata no implica equivalencia."""
     registros = indice.get(par, [])
     evidencias = []
     for registro in registros:
@@ -103,7 +102,7 @@ def _detalle_candidata(indice: dict, par: tuple[str, str]) -> dict:
 def _cobertura_con_candidatas(
     grupo_a: list[str], grupo_b: list[str], indice: dict
 ) -> dict:
-    """Indica cobertura por lado; nunca equivale a una asignación 1:1."""
+    """Determina la cobertura de asociaciones candidatas entre dos grupos de atributos."""
     parejas = [
         {
             "atributo_a": a,
@@ -135,12 +134,9 @@ def comparar_dependencias(
     candidatas_relaciones: list[dict],
     candidatas_atributos: list[dict],
 ) -> dict:
-    """Contrasta REF y FUN sin imponer correspondencias ni umbrales.
-
-    REF registra candidaturas en cuatro extremos, evidencia semántica de
-    las relaciones de destino y alternativas que compiten por una referencia.
-    FUN distingue cantidad de determinantes, cobertura interna y reubicaciones
-    candidatas de atributos entre la llave primaria y el conjunto determinado.
+    """
+    Compara dependencias referenciales y funcionales observables
+    a partir de las asociaciones candidatas y la evidencia disponible.
     """
     _validar_grafo(grafo_a)
     _validar_grafo(grafo_b)
@@ -272,8 +268,7 @@ def comparar_dependencias(
         nl_b = [f"{rb}.{nombre}" for nombre in b["determinado"]]
         dentro_determinantes = _cobertura_con_candidatas(pk_a, pk_b, indice_atr)
         dentro_determinados = _cobertura_con_candidatas(nl_a, nl_b, indice_atr)
-        # Una llave en A puede resultar candidata a un atributo determinado
-        # por otra llave en B: evidenciar reorganización, NO equivalencia.
+        
         llave_a_a_determinado_b = _cobertura_con_candidatas(pk_a, nl_b, indice_atr)
         determinado_a_a_llave_b = _cobertura_con_candidatas(nl_a, pk_b, indice_atr)
         diferencias = {
@@ -334,7 +329,7 @@ def comparar_dependencias(
         "estado": "evidencias_provisionales_para_consolidacion",
     }
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     from app.m02_extraccion.interpretador_esquema import interpretar_esquema
     from app.m03_modelado.constructor_grafo import construir_grafo
@@ -346,7 +341,6 @@ if __name__ == "__main__":
     )
 
     raiz = Path(__file__).resolve().parents[2]
-    # Cambia únicamente estos dos nombres de archivos PDF en backend/tests/.
     archivo_a = "comparacion_esquema1.pdf"
     archivo_b = "comparacion_esquema2.pdf"
     rutas = [raiz / "tests" / n for n in (archivo_a, archivo_b)]

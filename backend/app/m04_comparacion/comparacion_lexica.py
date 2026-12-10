@@ -1,21 +1,19 @@
 """M-04, fase 1: comparación semántico-léxica de nombres de relaciones.
 
-Implementa SL = JW(N(nombre_A), N(nombre_B)). Las evidencias semánticas
-externas no se infieren: se registran separadamente si fueron proporcionadas.
+Implementa SL = JW(N(nombre_A), N(nombre_B)).
+Las evidencias semánticas externas no se infieren,
+se registran separadamente si fueron proporcionadas.
 """
 
 from __future__ import annotations
-
 import re
 import unicodedata
 from itertools import product
 from typing import Any, Mapping
-
 import networkx as nx
 
 
-# La tesis indica tratar singular/plural, pero no fija un lematizador.
-# Solo se aplican reglas conservadoras; no se modifica el nombre original.
+# Normalización de singular y plural sin alterar el nombre original.
 def normalizar_nombre(nombre: str) -> str:
     """Normaliza mayúsculas, diacríticos, separadores y plurales sencillos."""
     if not isinstance(nombre, str):
@@ -23,19 +21,19 @@ def normalizar_nombre(nombre: str) -> str:
     texto = unicodedata.normalize("NFKD", nombre.casefold())
     texto = "".join(c for c in texto if not unicodedata.combining(c))
     texto = re.sub(r"[_\-\s]+", " ", texto).strip()
-    # Regla intencionalmente limitada: evitar eliminar una 's' semántica.
+    # Evita eliminar la 's' cuando forma parte del nombre y no indica plural.
     palabras = []
     for palabra in texto.split():
         if len(palabra) >= 5 and palabra.endswith("es") and palabra[-3] in "dlnr":
-            palabra = palabra[:-2]  # ej.: trabajadores -> trabajador
+            palabra = palabra[:-2]
         elif len(palabra) >= 5 and palabra.endswith("s") and palabra[-2] in "aeiou":
-            palabra = palabra[:-1]  # ej.: alumnos -> alumno
+            palabra = palabra[:-1]
         palabras.append(palabra)
     return " ".join(palabras)
 
 
 def similitud_jaro(cadena_a: str, cadena_b: str) -> float:
-    """Implementación determinista de Jaro, sin dependencias adicionales."""
+    """Implementación determinista de Jaro"""
     if cadena_a == cadena_b:
         return 1.0
     if not cadena_a or not cadena_b:
@@ -96,14 +94,9 @@ def comparar_nombres_relaciones(
     evidencias_semanticas: Mapping[tuple[str, str], Mapping[str, Any]] | None = None,
     consultar_semantica: bool = False,
 ) -> list[dict]:
-    """Compara todas las parejas de relaciones de A y B.
-
-    `evidencias_semanticas` es opcional y debe provenir de una fuente real:
-      {(id_a, id_b): {"tipo": "equivalencia" | "relacion_semantica",
-                      "fuente": "...", "detalle": "..."}}
-    Sin evidencia externa Psem es None, no 0.
-    Si consultar_semantica=True, solicita evidencias al adaptador semántico genérico.
-    No decide correspondencias candidatas (eso pertenece a la fase 3).
+    """
+    Compara todas las parejas de relaciones de ambos esquemas.
+    La evidencia semántica externa es opcional; en su ausencia, Psem es None.
     """
     relaciones_a = _relaciones(grafo_a)
     relaciones_b = _relaciones(grafo_b)
@@ -152,18 +145,16 @@ def comparar_nombres_relaciones(
         )
     return resultados
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     from pathlib import Path
     from app.m02_extraccion.interpretador_esquema import interpretar_esquema
     from app.m03_modelado.constructor_grafo import construir_grafo
 
     raiz_backend = Path(__file__).resolve().parents[2]
-
-    # Cambia solamente estos dos nombres para comparar otros PDF.
     archivo_a = "EjemploEsquema.pdf"
     archivo_b = "EjemploEsquema2.pdf"
-
+    
     ruta_a = raiz_backend / "tests" / archivo_a
     ruta_b = raiz_backend / "tests" / archivo_b
     for ruta in (ruta_a, ruta_b):

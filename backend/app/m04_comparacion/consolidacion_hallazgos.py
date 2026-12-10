@@ -1,25 +1,18 @@
-"""M-04, fase 6: consolidación de hallazgos.
+"""
+Fase 6: Consolidación de correspondencias y divergencias.
+Consolida asociaciones entre relaciones, atributos y referencias,
+e identifica divergencias, asociaciones inciertas y elementos sin correspondencia.
 
-Idea del procedimiento:
-  1. Buscar asociaciones consistentes entre RELACIONES.
-  2. Asociar ATRIBUTOS dentro de esas relaciones.
-  3. Asociar REFERENCIAS que preservan su función.
-  4. Describir DIVERGENCIAS observables.
-  5. Separar alternativas y elementos no consolidados.
-
-IMPORTANTE: consolidar significa seleccionar una hipótesis sustentada por
-las reglas del prototipo; no demuestra equivalencia ni errores de diseño.
+La consolidación no implica equivalencia semántica definitiva ni la existencia de errores de diseño.
 """
 
 from __future__ import annotations
-
 from collections import defaultdict
 from pathlib import Path
 import networkx as nx
-
 from app.m04_comparacion.clasificacion_taxonomia import clasificar_resultados
 
-LIMITE_ASIGNACIONES = 50000  # protección de ejecución, NO umbral semántico
+LIMITE_ASIGNACIONES = 50000  # Límite máximo de asignaciones evaluadas
 
 
 def nodos_de_tipo(grafo, tipo):
@@ -51,11 +44,13 @@ def atributos_de(grafo, relacion):
 
 
 def consolidar_relaciones(grafo_a, grafo_b, candidatas):
-    """Busca asignaciones uno-a-uno y conserva solo parejas invariables.
+    """Busca asignaciones uno-a-uno.
 
     La comparación de asignaciones tiene prioridades explícitas:
-    (1) más parejas, (2) más anclajes Psem=1, (3) más referencias
-    conservadas. NO se suman indicadores de naturaleza diferente.
+    (1) más parejas
+    (2) más anclajes Psem=1
+    (3) más referencias conservadas. 
+    NO se suman indicadores de naturaleza diferente.
     """
     indice = indice_candidatas(candidatas)
     relaciones_a = nodos_de_tipo(grafo_a, "relacion")
@@ -119,7 +114,7 @@ def consolidar_relaciones(grafo_a, grafo_b, candidatas):
     if truncada or not soluciones:
         return {}, busqueda
 
-    # Una pareja se consolida solamente si está en TODAS las mejores soluciones.
+    # Consolidación de parejas comunes a todas las soluciones óptimas encontradas.
     fijas = {
         a: b
         for a, b in soluciones[0].items()
@@ -147,10 +142,9 @@ def apoyo_referencial_atributos(grafo_a, grafo_b, relaciones_fijas):
 
 
 def consolidar_atributos(grafo_a, grafo_b, relaciones_fijas, candidatas):
-    """Tres rondas: semántica, función referencial y léxico recíproco.
-
-    En cada ronda solo acepta pares sin competidores en esa ronda.
-    Esto evita decidir arbitrariamente entre empates.
+    """
+    Consolida asociaciones mediante tres criterios: semántico,
+    referencial y léxico recíproco.
     """
     candidatos = indice_candidatas(candidatas)
     apoyos = apoyo_referencial_atributos(grafo_a, grafo_b, relaciones_fijas)
@@ -235,7 +229,7 @@ def tipo_atributo(datos):
 
 
 def consolidar_referencias(evidencias_fase5, relaciones_fijas, atributos_fijos):
-    """Conserva función referencial; un identificador destino puede variar."""
+    """Consolida referencias considerando la conservación de su función referencial."""
     resultado = []
     for a in evidencias_fase5["referencias"]["observadas_a"]:
         for b in evidencias_fase5["referencias"]["observadas_b"]:
@@ -405,7 +399,7 @@ def consolidar_hallazgos(
     candidatas_atributos: list[dict],
     evidencias_dependencias: dict,
 ) -> dict:
-    """Coordina las operaciones y devuelve R_comp compatible con las fases 7/8."""
+    """Coordina las fases de comparación y genera el resultado estructurado R_comp."""
     if not isinstance(grafo_a, nx.MultiDiGraph) or not isinstance(
         grafo_b, nx.MultiDiGraph
     ):
@@ -502,7 +496,7 @@ def consolidar_hallazgos(
             "no prueba equivalencia semántica ni errores."
         ),
     }
-    # Asociación posterior con códigos del Excel; no altera la consolidación.
+    # Asociación posterior con códigos de la taxonomía de hallazgos.
     return clasificar_resultados(
         resultado, grafo_a, grafo_b, candidatas_relaciones, candidatas_atributos
     )
@@ -511,7 +505,7 @@ def consolidar_hallazgos(
 # Se conserva la entrada anterior para cualquier módulo que ya la importe.
 consolidar_y_clasificar = consolidar_hallazgos
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     from app.m02_extraccion.interpretador_esquema import interpretar_esquema
     from app.m03_modelado.constructor_grafo import construir_grafo
@@ -524,7 +518,7 @@ if __name__ == "__main__":
     from app.m04_comparacion.comparacion_dependencias import comparar_dependencias
 
     raiz = Path(__file__).resolve().parents[2]
-    archivo_a = "comparacion_esquema1.pdf"  # Cambia solo estos nombres.
+    archivo_a = "comparacion_esquema1.pdf" 
     archivo_b = "comparacion_esquema2.pdf"
     rutas = [raiz / "tests" / nombre for nombre in (archivo_a, archivo_b)]
     for ruta in rutas:
