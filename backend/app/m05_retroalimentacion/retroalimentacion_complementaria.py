@@ -1,6 +1,7 @@
-"""M-05: retroalimentación complementaria para SC e inciertas.
-
-No reclasifica ni altera los resultados originales de M-04.
+"""
+M-05: Generación de retroalimentación complementaria para elementos
+sin correspondencia y asociaciones inciertas, sin modificar
+las clasificaciones obtenidas en M-04.
 """
 
 import re
@@ -58,17 +59,13 @@ def describir_evidencia_incierta(evidencias):
 
 
 def generar_retroalimentacion_complementaria(resultado, catalogo):
-    """Genera explicaciones SC, GEN-03 y GEN-01."""
+    """Genera explicaciones para elementos sin correspondencia y asociaciones inciertas."""
 
     explicaciones = []
     pendientes = []
-
     tax = resultado.get("clasificaciones_taxonomia") or {}
 
-    # ==========================================================
-    # 1. RETROALIMENTACIÓN ESPECÍFICA PARA SC
-    # ==========================================================
-
+    # RETROALIMENTACIÓN ESPECÍFICA PARA ELEMENTOS SIN CORRESPONDENCIA (SC)
     clasificados_sc = set()
 
     for hallazgo in tax.get("sin_correspondencia", []):
@@ -142,10 +139,7 @@ def generar_retroalimentacion_complementaria(resultado, catalogo):
             }
         )
 
-    # ==========================================================
-    # 2. RETROALIMENTACIÓN GENERAL PARA SC: GEN-03
-    # ==========================================================
-
+    # RETROALIMENTACIÓN GENERAL PARA SC
     plantilla_sc_general = (catalogo.get("GEN-03") or [None])[0]
 
     sc = resultado.get("SC") or {}
@@ -157,8 +151,7 @@ def generar_retroalimentacion_complementaria(resultado, catalogo):
 
         for elemento in sc.get(campo, []):
 
-            # No generar GEN-03 si existe una
-            # clasificación taxonómica específica.
+           # Aplica GEN-03 únicamente en ausencia de una clasificación taxonómica específica.
             if (lado, elemento) in clasificados_sc:
                 continue
 
@@ -200,10 +193,7 @@ def generar_retroalimentacion_complementaria(resultado, catalogo):
                 }
             )
 
-    # ==========================================================
-    # 3. RETROALIMENTACIÓN PARA INCIERTAS: GEN-01
-    # ==========================================================
-
+    # RETROALIMENTACIÓN PARA ASOCIACIONES INCIERTAS
     plantilla_gen = (catalogo.get("GEN-01") or [None])[0]
 
     for componente in ("relaciones", "atributos"):

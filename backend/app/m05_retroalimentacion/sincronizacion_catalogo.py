@@ -1,10 +1,8 @@
-"""Sincroniza el catálogo Excel de M-05 con su representación JSON."""
-
+"""M-05: Sincronización del catálogo de plantillas de Excel a JSON."""
 import hashlib
 import json
 import re
 from pathlib import Path
-
 from openpyxl import load_workbook
 
 CARPETA = Path(__file__).resolve().parent
@@ -98,7 +96,7 @@ def sincronizar_catalogo() -> dict:
     temporal.replace(JSON)
     return contenido
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     catalogo = sincronizar_catalogo()
     print("[M-05] Plantillas sincronizadas:", len(catalogo["plantillas"]))

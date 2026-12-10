@@ -1,4 +1,4 @@
-"""M-05. Fase 3.3.2: Selección condicional de plantillas."""
+"""M-05: Selección condicional de plantillas de retroalimentación."""
 
 import json
 from pathlib import Path
@@ -49,9 +49,7 @@ def seleccionar_plantillas(
 ) -> dict:
     """
     Asocia las clasificaciones de M-04 con las plantillas del catálogo.
-
     Conserva evidencias, limitaciones, condiciones y variables.
-    No vuelve a ejecutar los criterios de comparación de M-04.
     """
 
     seleccionadas = []
@@ -86,15 +84,12 @@ def seleccionar_plantillas(
         "sin_plantilla": sin_plantilla,
     }
 
-
+#Main para pruebas rápidas
 if __name__ == "__main__":
-
     catalogo = cargar_catalogo()
-
+    
     print("=== PRUEBA M-05: FASE 3.3.2 ===")
-
     print("Clasificaciones en catálogo:", len(catalogo))
-
     print(
         "Plantillas disponibles:",
         sum(len(plantillas) for plantillas in catalogo.values()),
@@ -102,5 +97,4 @@ if __name__ == "__main__":
 
     for codigo in ("CORR-01", "DIV-06", "DIAG-01"):
         plantillas = catalogo.get(codigo, [])
-
         print(codigo, ":", [p["identificador"] for p in plantillas])

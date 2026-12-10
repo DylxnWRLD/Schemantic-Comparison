@@ -1,4 +1,4 @@
-"""M-05. Fase 3.3.1: Recepción y preparación de resultados."""
+"""M-05: Recepción y preparación de resultados."""
 
 
 def preparar_resultados(resultados_comparacion: dict) -> dict:
@@ -96,7 +96,7 @@ def preparar_resultados(resultados_comparacion: dict) -> dict:
         "resultados_originales": resultados_comparacion,
     }
 
-
+# Main para pruebas rápidas
 if __name__ == "__main__":
     resultado = {
         "C_cons": [],

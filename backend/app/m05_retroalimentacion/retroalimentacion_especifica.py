@@ -1,7 +1,6 @@
-"""M-05. Fase 3.3.3: generación de retroalimentación específica.
-
-Convierte evidencias de M-04 en fragmentos comprensibles antes de
-sustituir las variables del catálogo. No repite la comparación.
+"""
+M-05: Generación de retroalimentación específica mediante plantillas
+condicionales y evidencias obtenidas en M-04, sin repetir la comparación.
 """
 
 import re
@@ -37,7 +36,7 @@ def interpretar_referencia(identificador):
 
 
 def enumerar_espanol(partes):
-    """Une fragmentos con puntuación natural sin alterar su significado."""
+    """Integra los fragmentos de retroalimentación conservando su significado."""
     if not partes:
         return ""
     if len(partes) == 1:
@@ -46,7 +45,7 @@ def enumerar_espanol(partes):
 
 
 def cantidad(nombre_singular, nombre_plural, numero):
-    """Redacta una cantidad observable con números pequeños en palabras."""
+    """Expresa cantidades del cero al diez mediante palabras."""
     palabras = (
         "cero",
         "un",
@@ -66,7 +65,7 @@ def cantidad(nombre_singular, nombre_plural, numero):
 
 
 def describir_rasgos(indicadores_a, indicadores_b):
-    """Explica indicadores estructurales compartidos, sin listar claves internas."""
+    """Explica indicadores estructurales compartidos"""
     if not isinstance(indicadores_a, dict) or not isinstance(indicadores_b, dict):
         return None
 
@@ -145,7 +144,7 @@ def describir_evidencia_semantica(evidencia_semantica):
 
 
 def describir_puntuacion_semantica(valor):
-    """Explica la puntuación registrada, sin atribuirle significado no probado."""
+    """Describe la puntuación obtenida sin inferir equivalencias semánticas."""
     if isinstance(valor, bool) or not isinstance(valor, (int, float)):
         return None
     return f"el análisis semántico asignó una puntuación de {valor:g} a la semejanza entre sus nombres"
@@ -186,7 +185,7 @@ def describir_patrones(evidencia):
 
 
 def obtener_variables(hallazgo: dict) -> dict:
-    """Extrae variables sustentadas por las evidencias actuales de M-04."""
+    """Obtiene las variables de las plantillas a partir de las evidencias de M-04."""
     codigo = hallazgo.get("codigo")
     evidencia = hallazgo.get("evidencia") or {}
     if not isinstance(evidencia, dict):
@@ -351,85 +350,85 @@ def generar_retroalimentacion_especifica(seleccion: dict) -> dict:
 
     return {"explicaciones": explicaciones, "pendientes": pendientes}
 
+# # Main para pruebas rápidas
+# if __name__ == "__main__":
+#     import json
+#     from pathlib import Path
 
-if __name__ == "__main__":
-    import json
-    from pathlib import Path
+#     ruta = Path(__file__).resolve().parent / "catalogo_plantillas.json"
+#     with ruta.open("r", encoding="utf-8") as archivo:
+#         catalogo = {p["clasificacion"]: p for p in json.load(archivo)["plantillas"]}
 
-    ruta = Path(__file__).resolve().parent / "catalogo_plantillas.json"
-    with ruta.open("r", encoding="utf-8") as archivo:
-        catalogo = {p["clasificacion"]: p for p in json.load(archivo)["plantillas"]}
-
-    pruebas = [
-        {
-            "codigo": "CORR-03",
-            "elemento_a": "p1:OBRA",
-            "elemento_b": "p1:LIBRO",
-            "evidencia": {
-                "indicadores_a": {
-                    "cantidad_atributos": 4,
-                    "cantidad_pk": 1,
-                    "referencias_entrantes": 2,
-                    "referencias_salientes": 0,
-                    "relaciones_vecinas": 2,
-                },
-                "indicadores_b": {
-                    "cantidad_atributos": 4,
-                    "cantidad_pk": 1,
-                    "referencias_entrantes": 2,
-                    "referencias_salientes": 0,
-                    "relaciones_vecinas": 2,
-                },
-            },
-        },
-        {
-            "codigo": "CORR-02",
-            "elemento_a": "p1:ESCRITOR",
-            "elemento_b": "p1:AUTOR",
-            "evidencia": {
-                "evidencia": {
-                    "tipo": "equivalencia",
-                    "relacion": "synset_compartido",
-                    "fuente": "Open Multilingual WordNet (NLTK)",
-                }
-            },
-        },
-        {
-            "codigo": "CORR-05",
-            "elemento_a": "p1:ESCRITOR.codigo_escritor",
-            "elemento_b": "p1:AUTOR.id_autor",
-            "evidencia": {"Psem": 1.0},
-        },
-        {
-            "codigo": "CORR-08",
-            "elemento_a": "p1:OBRA",
-            "elemento_b": "p1:LIBRO",
-            "evidencia": {
-                "cant_determinantes_a": 1,
-                "cant_determinantes_b": 1,
-                "cant_determinados_a": 3,
-                "cant_determinados_b": 3,
-            },
-        },
-        {
-            "codigo": "CORR-07",
-            "elemento_a": "p1:OBRA_ESCRITOR.codigo_obra->p1:OBRA.codigo_obra#0",
-            "elemento_b": "p1:LIBRO_AUTOR.id_libro->p1:LIBRO.id_libro#0",
-            "evidencia": {
-                "criterio_previo": "relaciones_y_atributo_origen_asociados",
-                "extremo_destino_asociado": True,
-            },
-        },
-    ]
-    seleccion = {
-        "plantillas_asociadas": [
-            {"hallazgo": h, "plantilla": catalogo[h["codigo"]]} for h in pruebas
-        ]
-    }
-    salida = generar_retroalimentacion_especifica(seleccion)
-    print("Explicaciones generadas:", len(salida["explicaciones"]))
-    print("Explicaciones pendientes:", len(salida["pendientes"]))
-    for explicacion in salida["explicaciones"]:
-        print(explicacion["codigo"], "-", explicacion["texto"])
-    for pendiente in salida["pendientes"]:
-        print("PENDIENTE:", pendiente)
+#     pruebas = [
+#         {
+#             "codigo": "CORR-03",
+#             "elemento_a": "p1:OBRA",
+#             "elemento_b": "p1:LIBRO",
+#             "evidencia": {
+#                 "indicadores_a": {
+#                     "cantidad_atributos": 4,
+#                     "cantidad_pk": 1,
+#                     "referencias_entrantes": 2,
+#                     "referencias_salientes": 0,
+#                     "relaciones_vecinas": 2,
+#                 },
+#                 "indicadores_b": {
+#                     "cantidad_atributos": 4,
+#                     "cantidad_pk": 1,
+#                     "referencias_entrantes": 2,
+#                     "referencias_salientes": 0,
+#                     "relaciones_vecinas": 2,
+#                 },
+#             },
+#         },
+#         {
+#             "codigo": "CORR-02",
+#             "elemento_a": "p1:ESCRITOR",
+#             "elemento_b": "p1:AUTOR",
+#             "evidencia": {
+#                 "evidencia": {
+#                     "tipo": "equivalencia",
+#                     "relacion": "synset_compartido",
+#                     "fuente": "Open Multilingual WordNet (NLTK)",
+#                 }
+#             },
+#         },
+#         {
+#             "codigo": "CORR-05",
+#             "elemento_a": "p1:ESCRITOR.codigo_escritor",
+#             "elemento_b": "p1:AUTOR.id_autor",
+#             "evidencia": {"Psem": 1.0},
+#         },
+#         {
+#             "codigo": "CORR-08",
+#             "elemento_a": "p1:OBRA",
+#             "elemento_b": "p1:LIBRO",
+#             "evidencia": {
+#                 "cant_determinantes_a": 1,
+#                 "cant_determinantes_b": 1,
+#                 "cant_determinados_a": 3,
+#                 "cant_determinados_b": 3,
+#             },
+#         },
+#         {
+#             "codigo": "CORR-07",
+#             "elemento_a": "p1:OBRA_ESCRITOR.codigo_obra->p1:OBRA.codigo_obra#0",
+#             "elemento_b": "p1:LIBRO_AUTOR.id_libro->p1:LIBRO.id_libro#0",
+#             "evidencia": {
+#                 "criterio_previo": "relaciones_y_atributo_origen_asociados",
+#                 "extremo_destino_asociado": True,
+#             },
+#         },
+#     ]
+#     seleccion = {
+#         "plantillas_asociadas": [
+#             {"hallazgo": h, "plantilla": catalogo[h["codigo"]]} for h in pruebas
+#         ]
+#     }
+#     salida = generar_retroalimentacion_especifica(seleccion)
+#     print("Explicaciones generadas:", len(salida["explicaciones"]))
+#     print("Explicaciones pendientes:", len(salida["pendientes"]))
+#     for explicacion in salida["explicaciones"]:
+#         print(explicacion["codigo"], "-", explicacion["texto"])
+#     for pendiente in salida["pendientes"]:
+#         print("PENDIENTE:", pendiente)
