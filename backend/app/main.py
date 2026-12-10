@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.rutas_extraccion import router as rutas_extraccion
+from app.api.rutas_comparacion import router as rutas_comparacion
 
 app = FastAPI(
     title="Schemantic Comparison API",
@@ -25,6 +26,7 @@ app.add_middleware(
 
 # Registrar los endpoints de extracción.
 app.include_router(rutas_extraccion)
+app.include_router(rutas_comparacion)
 
 
 @app.get("/")
