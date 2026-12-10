@@ -1,11 +1,10 @@
 from pathlib import Path
 from collections import defaultdict
 import networkx as nx
-
 from app.m02_extraccion.interpretador_esquema import interpretar_esquema
 
 
-# 1. IDENTIFICADORES
+# IDENTIFICADORES
 def id_relacion(pagina: int, nombre: str) -> str:
     return f"p{pagina}:{nombre}"
 
@@ -14,7 +13,7 @@ def id_atributo(pagina: int, relacion: str, atributo: str) -> str:
     return f"{id_relacion(pagina, relacion)}.{atributo}"
 
 
-# 2. DIAGNÓSTICOS
+# DIAGNÓSTICOS
 def crear_diagnostico(
     codigo: str,
     nivel: str,
@@ -43,7 +42,7 @@ def construir_diagnosticos(esquema: dict) -> list[dict]:
     ]
 
 
-# 3. CONSTRUCCIÓN DEL GRAFO PRINCIPAL
+# CONSTRUCCIÓN DEL GRAFO PRINCIPAL
 def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
     """
     Construye G = (V, E, L_V, L_E).
@@ -69,7 +68,7 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
     ]
     grafo.graph["referencias_no_modeladas"] = []
 
-    # 3.1. Vértices de relaciones y atributos
+    # Vértices de relaciones y atributos
     for relacion in esquema["relaciones"]:
 
         nombre = relacion["nombre"]
@@ -110,16 +109,14 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
                 estado_fk=atributo.get("estado_fk", "sin_evidencia_suficiente"),
             )
 
-            # 3.2. Arista de pertenencia
+            # Arista de pertenencia
             grafo.add_edge(
                 identificador_relacion,
                 identificador_atributo,
                 tipo="pertenencia",
             )
 
-    # 3.3. Aristas de dependencias referenciales confirmadas por M-02.
-    # Las marcas FK/PK se diagnostican en M-02 y no impiden modelar una
-    # conexión geométrica completa. DIAG-07 se reserva para errores en M-03.
+    # Aristas de dependencias referenciales confirmadas por M-02.
     for referencia in esquema["dependencias_referenciales"]:
         pagina = referencia["pagina"]
         relacion_origen = referencia.get("relacion_origen")
@@ -183,7 +180,7 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
             evidencia=referencia.get("evidencia", {}).copy(),
         )
 
-    # 3.4. Información derivada
+    # Identificación de referencias compuestas candidatas
     grafo.graph["referencias_compuestas_candidatas"] = (
         identificar_referencias_compuestas(grafo)
     )
@@ -194,7 +191,7 @@ def construir_grafo(esquema: dict) -> nx.MultiDiGraph:
     return grafo
 
 
-# 4. REFERENCIAS COMPUESTAS CANDIDATAS
+# REFERENCIAS COMPUESTAS CANDIDATAS
 def identificar_referencias_compuestas(
     grafo: nx.MultiDiGraph,
 ) -> list[dict]:
@@ -202,8 +199,6 @@ def identificar_referencias_compuestas(
     Identifica agrupaciones candidatas de referencias
     hacia los componentes de una llave primaria compuesta.
 
-    No confirma automáticamente que constituyan
-    una única llave foránea compuesta.
     """
 
     candidatas = []
@@ -277,13 +272,14 @@ def identificar_referencias_compuestas(
     return candidatas
 
 
-# 5. DEPENDENCIAS FUNCIONALES OBSERVABLES
+# DEPENDENCIAS FUNCIONALES OBSERVABLES
 def obtener_dependencias_funcionales(
     grafo: nx.MultiDiGraph,
 ) -> list[dict]:
     """
     Obtiene F_obs a partir de las llaves primarias.
-    K_i -> A_i \\ K_i
+    El determinante es la llave primaria y el determinado son los
+    atributos restantes de la relación.
     """
 
     dependencias = []
@@ -319,12 +315,13 @@ def obtener_dependencias_funcionales(
     return dependencias
 
 
-# 6. PROYECCIÓN ENTRE RELACIONES
+# PROYECCIÓN ENTRE RELACIONES
 def construir_proyeccion(
     grafo: nx.MultiDiGraph,
 ) -> nx.MultiDiGraph:
     """
-    Construye G_R = (V_R, E_ref^R).
+    Construye un grafo dirigido entre relaciones, proyectando las referencias
+    entre atributos hacia sus relaciones correspondientes.
     La proyección conserva la dirección de las referencias.
     """
 
@@ -361,11 +358,10 @@ def construir_proyeccion(
     return proyeccion
 
 
-# PRUEBA DEL MÓDULO
+# Main para pruebas rápidas
 if __name__ == "__main__":
 
     raiz_backend = Path(__file__).resolve().parents[2]
-    # Cambia únicamente el nombre del PDF para realizar las pruebas.
     archivo_pdf = "EjemploEsquema2.pdf"
     ruta_pdf = raiz_backend / "tests" / archivo_pdf
 
@@ -379,7 +375,6 @@ if __name__ == "__main__":
     print("Aristas:", grafo.number_of_edges())
 
     relaciones = [n for n, d in grafo.nodes(data=True) if d["tipo"] == "relacion"]
-
     atributos = [n for n, d in grafo.nodes(data=True) if d["tipo"] == "atributo"]
 
     print("Relaciones:", len(relaciones))

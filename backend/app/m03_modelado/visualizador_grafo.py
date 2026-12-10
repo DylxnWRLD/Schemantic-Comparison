@@ -1,361 +1,364 @@
-from pathlib import Path
-from collections import defaultdict
-import math
+ # Inicialmente, se usó este módulo para probar la visualización del grafo de M-03.
+ # Actualmente, la visualización se realiza en M-01, por lo que este módulo se mantiene solo como referencia.
 
-import networkx as nx
-import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle, FancyArrowPatch
-from matplotlib.lines import Line2D
+# from pathlib import Path
+# from collections import defaultdict
+# import math
 
+# import networkx as nx
+# import matplotlib.pyplot as plt
+# from matplotlib.patches import Rectangle, FancyArrowPatch
+# from matplotlib.lines import Line2D
 
-def visualizar_grafo(grafo: nx.MultiDiGraph) -> None:
-    """
-    Visualiza un grafo dirigido etiquetado mediante bloques
-    de relaciones y filas de atributos.
 
-    No modifica la estructura del grafo original.
-    """
+# def visualizar_grafo(grafo: nx.MultiDiGraph) -> None:
+#     """
+#     Visualiza un grafo dirigido etiquetado mediante bloques
+#     de relaciones y filas de atributos.
 
-    relaciones = [
-        (nodo, datos)
-        for nodo, datos in grafo.nodes(data=True)
-        if datos.get("tipo") == "relacion"
-    ]
+#     No modifica la estructura del grafo original.
+#     """
 
-    if not relaciones:
-        print("El grafo no contiene relaciones.")
-        return
+#     relaciones = [
+#         (nodo, datos)
+#         for nodo, datos in grafo.nodes(data=True)
+#         if datos.get("tipo") == "relacion"
+#     ]
 
-    # ---------------------------------------------------------
-    # 1. CONFIGURACIÓN VISUAL
-    # ---------------------------------------------------------
+#     if not relaciones:
+#         print("El grafo no contiene relaciones.")
+#         return
 
-    ANCHO_BLOQUE = 5.8
-    ALTO_ENCABEZADO = 0.75
-    ALTO_ATRIBUTO = 0.52
+#     # ---------------------------------------------------------
+#     # 1. CONFIGURACIÓN VISUAL
+#     # ---------------------------------------------------------
 
-    ESPACIO_HORIZONTAL = 3.5
-    ESPACIO_VERTICAL = 2.5
+#     ANCHO_BLOQUE = 5.8
+#     ALTO_ENCABEZADO = 0.75
+#     ALTO_ATRIBUTO = 0.52
 
-    COLUMNAS = min(3, len(relaciones))
+#     ESPACIO_HORIZONTAL = 3.5
+#     ESPACIO_VERTICAL = 2.5
 
-    COLOR_ENCABEZADO = "#DCEBFA"
-    COLOR_BORDE = "#0068B7"
-    COLOR_ATRIBUTO = "#E6F2EB"
-    COLOR_REFERENCIA = "#D35400"
+#     COLUMNAS = min(3, len(relaciones))
 
-    # ---------------------------------------------------------
-    # 2. AGRUPAR ATRIBUTOS POR RELACIÓN
-    # ---------------------------------------------------------
+#     COLOR_ENCABEZADO = "#DCEBFA"
+#     COLOR_BORDE = "#0068B7"
+#     COLOR_ATRIBUTO = "#E6F2EB"
+#     COLOR_REFERENCIA = "#D35400"
 
-    atributos_por_relacion = defaultdict(list)
+#     # ---------------------------------------------------------
+#     # 2. AGRUPAR ATRIBUTOS POR RELACIÓN
+#     # ---------------------------------------------------------
 
-    for origen, destino, datos in grafo.edges(data=True):
+#     atributos_por_relacion = defaultdict(list)
 
-        if datos.get("tipo") != "pertenencia":
-            continue
+#     for origen, destino, datos in grafo.edges(data=True):
 
-        if grafo.nodes[destino].get("tipo") != "atributo":
-            continue
+#         if datos.get("tipo") != "pertenencia":
+#             continue
 
-        atributos_por_relacion[origen].append(destino)
+#         if grafo.nodes[destino].get("tipo") != "atributo":
+#             continue
 
-    # ---------------------------------------------------------
-    # 3. CALCULAR POSICIONES DE LOS BLOQUES
-    # ---------------------------------------------------------
+#         atributos_por_relacion[origen].append(destino)
 
-    posiciones_atributos = {}
-    posiciones_relaciones = {}
-    bloques = {}
+#     # ---------------------------------------------------------
+#     # 3. CALCULAR POSICIONES DE LOS BLOQUES
+#     # ---------------------------------------------------------
 
-    filas = math.ceil(len(relaciones) / COLUMNAS)
+#     posiciones_atributos = {}
+#     posiciones_relaciones = {}
+#     bloques = {}
 
-    # Cada fila de bloques tiene una altura determinada
-    # por la relación que contiene más atributos.
-    alturas_filas = []
+#     filas = math.ceil(len(relaciones) / COLUMNAS)
 
-    for fila in range(filas):
+#     # Cada fila de bloques tiene una altura determinada
+#     # por la relación que contiene más atributos.
+#     alturas_filas = []
 
-        inicio = fila * COLUMNAS
-        fin = inicio + COLUMNAS
+#     for fila in range(filas):
 
-        relaciones_fila = relaciones[inicio:fin]
+#         inicio = fila * COLUMNAS
+#         fin = inicio + COLUMNAS
 
-        max_atributos = max(
-            len(atributos_por_relacion[identificador])
-            for identificador, _ in relaciones_fila
-        )
+#         relaciones_fila = relaciones[inicio:fin]
 
-        altura = ALTO_ENCABEZADO + max_atributos * ALTO_ATRIBUTO
+#         max_atributos = max(
+#             len(atributos_por_relacion[identificador])
+#             for identificador, _ in relaciones_fila
+#         )
 
-        alturas_filas.append(altura)
+#         altura = ALTO_ENCABEZADO + max_atributos * ALTO_ATRIBUTO
 
-    desplazamiento_y = 0
+#         alturas_filas.append(altura)
 
-    for fila in range(filas):
+#     desplazamiento_y = 0
 
-        for columna in range(COLUMNAS):
+#     for fila in range(filas):
 
-            indice = fila * COLUMNAS + columna
+#         for columna in range(COLUMNAS):
 
-            if indice >= len(relaciones):
-                break
+#             indice = fila * COLUMNAS + columna
 
-            identificador, datos = relaciones[indice]
+#             if indice >= len(relaciones):
+#                 break
 
-            x = columna * (ANCHO_BLOQUE + ESPACIO_HORIZONTAL)
+#             identificador, datos = relaciones[indice]
 
-            y = -desplazamiento_y
+#             x = columna * (ANCHO_BLOQUE + ESPACIO_HORIZONTAL)
 
-            atributos = atributos_por_relacion[identificador]
+#             y = -desplazamiento_y
 
-            altura_bloque = ALTO_ENCABEZADO + len(atributos) * ALTO_ATRIBUTO
+#             atributos = atributos_por_relacion[identificador]
 
-            bloques[identificador] = {
-                "x": x,
-                "y": y,
-                "ancho": ANCHO_BLOQUE,
-                "alto": altura_bloque,
-            }
+#             altura_bloque = ALTO_ENCABEZADO + len(atributos) * ALTO_ATRIBUTO
 
-            posiciones_relaciones[identificador] = (
-                x + ANCHO_BLOQUE / 2,
-                y - ALTO_ENCABEZADO / 2,
-            )
+#             bloques[identificador] = {
+#                 "x": x,
+#                 "y": y,
+#                 "ancho": ANCHO_BLOQUE,
+#                 "alto": altura_bloque,
+#             }
 
-            for i, atributo in enumerate(atributos):
+#             posiciones_relaciones[identificador] = (
+#                 x + ANCHO_BLOQUE / 2,
+#                 y - ALTO_ENCABEZADO / 2,
+#             )
 
-                centro_y = y - ALTO_ENCABEZADO - (i + 0.5) * ALTO_ATRIBUTO
+#             for i, atributo in enumerate(atributos):
 
-                posiciones_atributos[atributo] = (
-                    x + ANCHO_BLOQUE / 2,
-                    centro_y,
-                )
+#                 centro_y = y - ALTO_ENCABEZADO - (i + 0.5) * ALTO_ATRIBUTO
 
-        desplazamiento_y += alturas_filas[fila] + ESPACIO_VERTICAL
+#                 posiciones_atributos[atributo] = (
+#                     x + ANCHO_BLOQUE / 2,
+#                     centro_y,
+#                 )
 
-    # ---------------------------------------------------------
-    # 4. CREAR FIGURA
-    # ---------------------------------------------------------
+#         desplazamiento_y += alturas_filas[fila] + ESPACIO_VERTICAL
 
-    ancho_figura = max(14, COLUMNAS * 6.5)
-    alto_figura = max(8, desplazamiento_y * 0.85)
+#     # ---------------------------------------------------------
+#     # 4. CREAR FIGURA
+#     # ---------------------------------------------------------
 
-    fig, ax = plt.subplots(figsize=(ancho_figura, alto_figura))
+#     ancho_figura = max(14, COLUMNAS * 6.5)
+#     alto_figura = max(8, desplazamiento_y * 0.85)
 
-    # ---------------------------------------------------------
-    # 5. DIBUJAR BLOQUES Y ATRIBUTOS
-    # ---------------------------------------------------------
+#     fig, ax = plt.subplots(figsize=(ancho_figura, alto_figura))
 
-    for identificador, datos in relaciones:
+#     # ---------------------------------------------------------
+#     # 5. DIBUJAR BLOQUES Y ATRIBUTOS
+#     # ---------------------------------------------------------
 
-        bloque = bloques[identificador]
+#     for identificador, datos in relaciones:
 
-        x = bloque["x"]
-        y = bloque["y"]
-        ancho = bloque["ancho"]
-        alto = bloque["alto"]
+#         bloque = bloques[identificador]
 
-        # Encabezado de la relación.
-        encabezado = Rectangle(
-            (x, y - ALTO_ENCABEZADO),
-            ancho,
-            ALTO_ENCABEZADO,
-            facecolor=COLOR_ENCABEZADO,
-            edgecolor=COLOR_BORDE,
-            linewidth=1.6,
-            zorder=3,
-        )
+#         x = bloque["x"]
+#         y = bloque["y"]
+#         ancho = bloque["ancho"]
+#         alto = bloque["alto"]
 
-        ax.add_patch(encabezado)
+#         # Encabezado de la relación.
+#         encabezado = Rectangle(
+#             (x, y - ALTO_ENCABEZADO),
+#             ancho,
+#             ALTO_ENCABEZADO,
+#             facecolor=COLOR_ENCABEZADO,
+#             edgecolor=COLOR_BORDE,
+#             linewidth=1.6,
+#             zorder=3,
+#         )
 
-        ax.text(
-            x + ancho / 2,
-            y - ALTO_ENCABEZADO / 2,
-            datos["nombre"],
-            ha="center",
-            va="center",
-            fontsize=10,
-            fontweight="bold",
-            color="#173B57",
-            zorder=4,
-        )
+#         ax.add_patch(encabezado)
 
-        # Filas de atributos.
-        for i, atributo in enumerate(atributos_por_relacion[identificador]):
+#         ax.text(
+#             x + ancho / 2,
+#             y - ALTO_ENCABEZADO / 2,
+#             datos["nombre"],
+#             ha="center",
+#             va="center",
+#             fontsize=10,
+#             fontweight="bold",
+#             color="#173B57",
+#             zorder=4,
+#         )
 
-            datos_atributo = grafo.nodes[atributo]
+#         # Filas de atributos.
+#         for i, atributo in enumerate(atributos_por_relacion[identificador]):
 
-            y_atributo = y - ALTO_ENCABEZADO - (i + 1) * ALTO_ATRIBUTO
+#             datos_atributo = grafo.nodes[atributo]
 
-            rectangulo = Rectangle(
-                (x, y_atributo),
-                ancho,
-                ALTO_ATRIBUTO,
-                facecolor=(COLOR_ATRIBUTO if i % 2 == 0 else "#FFFFFF"),
-                edgecolor="#B7CFC2",
-                linewidth=0.8,
-                zorder=3,
-            )
+#             y_atributo = y - ALTO_ENCABEZADO - (i + 1) * ALTO_ATRIBUTO
 
-            ax.add_patch(rectangulo)
+#             rectangulo = Rectangle(
+#                 (x, y_atributo),
+#                 ancho,
+#                 ALTO_ATRIBUTO,
+#                 facecolor=(COLOR_ATRIBUTO if i % 2 == 0 else "#FFFFFF"),
+#                 edgecolor="#B7CFC2",
+#                 linewidth=0.8,
+#                 zorder=3,
+#             )
 
-            nombre = datos_atributo["nombre"]
+#             ax.add_patch(rectangulo)
 
-            marcas = []
+#             nombre = datos_atributo["nombre"]
 
-            if datos_atributo.get("es_pk"):
-                marcas.append("PK")
+#             marcas = []
 
-            if datos_atributo.get("es_fk"):
-                marcas.append("FK")
+#             if datos_atributo.get("es_pk"):
+#                 marcas.append("PK")
 
-            if marcas:
-                nombre += " (" + ", ".join(marcas) + ")"
+#             if datos_atributo.get("es_fk"):
+#                 marcas.append("FK")
 
-            ax.text(
-                x + 0.18,
-                y_atributo + ALTO_ATRIBUTO / 2,
-                nombre,
-                ha="left",
-                va="center",
-                fontsize=9,
-                color="#24533A",
-                zorder=4,
-            )
-
-    # ---------------------------------------------------------
-    # 6. DIBUJAR DEPENDENCIAS REFERENCIALES
-    # ---------------------------------------------------------
-
-    referencias = [
-        (origen, destino)
-        for origen, destino, datos in grafo.edges(data=True)
-        if datos.get("tipo") == "dependencia_referencial"
-    ]
-
-    for origen, destino in referencias:
-
-        if origen not in posiciones_atributos or destino not in posiciones_atributos:
-            continue
-
-        x1, y1 = posiciones_atributos[origen]
-        x2, y2 = posiciones_atributos[destino]
-
-        relacion_origen = grafo.nodes[origen]["relacion"]
-        relacion_destino = grafo.nodes[destino]["relacion"]
-
-        bloque_origen = bloques[relacion_origen]
-        bloque_destino = bloques[relacion_destino]
+#             if marcas:
+#                 nombre += " (" + ", ".join(marcas) + ")"
 
-        # Seleccionar el lado de salida de cada bloque.
-        if x1 < x2:
+#             ax.text(
+#                 x + 0.18,
+#                 y_atributo + ALTO_ATRIBUTO / 2,
+#                 nombre,
+#                 ha="left",
+#                 va="center",
+#                 fontsize=9,
+#                 color="#24533A",
+#                 zorder=4,
+#             )
 
-            inicio = (
-                bloque_origen["x"] + ANCHO_BLOQUE,
-                y1,
-            )
+#     # ---------------------------------------------------------
+#     # 6. DIBUJAR DEPENDENCIAS REFERENCIALES
+#     # ---------------------------------------------------------
 
-            fin = (
-                bloque_destino["x"],
-                y2,
-            )
+#     referencias = [
+#         (origen, destino)
+#         for origen, destino, datos in grafo.edges(data=True)
+#         if datos.get("tipo") == "dependencia_referencial"
+#     ]
+
+#     for origen, destino in referencias:
 
-            curvatura = 0.15
+#         if origen not in posiciones_atributos or destino not in posiciones_atributos:
+#             continue
 
-        elif x1 > x2:
+#         x1, y1 = posiciones_atributos[origen]
+#         x2, y2 = posiciones_atributos[destino]
 
-            inicio = (
-                bloque_origen["x"],
-                y1,
-            )
+#         relacion_origen = grafo.nodes[origen]["relacion"]
+#         relacion_destino = grafo.nodes[destino]["relacion"]
 
-            fin = (
-                bloque_destino["x"] + ANCHO_BLOQUE,
-                y2,
-            )
+#         bloque_origen = bloques[relacion_origen]
+#         bloque_destino = bloques[relacion_destino]
 
-            curvatura = -0.15
+#         # Seleccionar el lado de salida de cada bloque.
+#         if x1 < x2:
 
-        else:
-            # Conexiones entre bloques de una misma columna.
-            inicio = (
-                bloque_origen["x"] + ANCHO_BLOQUE,
-                y1,
-            )
+#             inicio = (
+#                 bloque_origen["x"] + ANCHO_BLOQUE,
+#                 y1,
+#             )
 
-            fin = (
-                bloque_destino["x"] + ANCHO_BLOQUE,
-                y2,
-            )
+#             fin = (
+#                 bloque_destino["x"],
+#                 y2,
+#             )
 
-            curvatura = 0.45
+#             curvatura = 0.15
 
-        flecha = FancyArrowPatch(
-            inicio,
-            fin,
-            arrowstyle="-|>",
-            mutation_scale=16,
-            linewidth=1.8,
-            linestyle="--",
-            color=COLOR_REFERENCIA,
-            connectionstyle=f"arc3,rad={curvatura}",
-            zorder=2,
-        )
+#         elif x1 > x2:
 
-        ax.add_patch(flecha)
+#             inicio = (
+#                 bloque_origen["x"],
+#                 y1,
+#             )
 
-    # ---------------------------------------------------------
-    # 7. CONFIGURAR PRESENTACIÓN
-    # ---------------------------------------------------------
+#             fin = (
+#                 bloque_destino["x"] + ANCHO_BLOQUE,
+#                 y2,
+#             )
 
-    leyenda = [
-        Line2D(
-            [0],
-            [0],
-            color=COLOR_REFERENCIA,
-            linewidth=2,
-            linestyle="--",
-            label="Dependencia referencial (FK → PK)",
-        )
-    ]
+#             curvatura = -0.15
 
-    ax.legend(
-        handles=leyenda,
-        loc="upper right",
-        fontsize=10,
-    )
+#         else:
+#             # Conexiones entre bloques de una misma columna.
+#             inicio = (
+#                 bloque_origen["x"] + ANCHO_BLOQUE,
+#                 y1,
+#             )
 
-    ax.set_title(
-        "Grafo dirigido etiquetado del esquema relacional",
-        fontsize=15,
-        fontweight="bold",
-        pad=25,
-    )
+#             fin = (
+#                 bloque_destino["x"] + ANCHO_BLOQUE,
+#                 y2,
+#             )
 
-    ancho_total = COLUMNAS * ANCHO_BLOQUE + (COLUMNAS - 1) * ESPACIO_HORIZONTAL
+#             curvatura = 0.45
 
-    ax.set_xlim(-1.5, ancho_total + 1.5)
-    ax.set_ylim(-desplazamiento_y - 1, 2)
+#         flecha = FancyArrowPatch(
+#             inicio,
+#             fin,
+#             arrowstyle="-|>",
+#             mutation_scale=16,
+#             linewidth=1.8,
+#             linestyle="--",
+#             color=COLOR_REFERENCIA,
+#             connectionstyle=f"arc3,rad={curvatura}",
+#             zorder=2,
+#         )
 
-    ax.set_aspect("equal")
-    ax.axis("off")
+#         ax.add_patch(flecha)
 
-    plt.tight_layout()
-    plt.show()
+#     # ---------------------------------------------------------
+#     # 7. CONFIGURAR PRESENTACIÓN
+#     # ---------------------------------------------------------
 
+#     leyenda = [
+#         Line2D(
+#             [0],
+#             [0],
+#             color=COLOR_REFERENCIA,
+#             linewidth=2,
+#             linestyle="--",
+#             label="Dependencia referencial (FK → PK)",
+#         )
+#     ]
 
-if __name__ == "__main__":
+#     ax.legend(
+#         handles=leyenda,
+#         loc="upper right",
+#         fontsize=10,
+#     )
 
-    from app.m02_extraccion.interpretador_esquema import interpretar_esquema
+#     ax.set_title(
+#         "Grafo dirigido etiquetado del esquema relacional",
+#         fontsize=15,
+#         fontweight="bold",
+#         pad=25,
+#     )
 
-    from app.m03_modelado.constructor_grafo import construir_grafo
+#     ancho_total = COLUMNAS * ANCHO_BLOQUE + (COLUMNAS - 1) * ESPACIO_HORIZONTAL
 
-    raiz_backend = Path(__file__).resolve().parents[2]
+#     ax.set_xlim(-1.5, ancho_total + 1.5)
+#     ax.set_ylim(-desplazamiento_y - 1, 2)
 
-    ruta_pdf = raiz_backend / "tests" / "EjemploEsquema9.pdf"
+#     ax.set_aspect("equal")
+#     ax.axis("off")
 
-    esquema = interpretar_esquema(ruta_pdf)
-    grafo = construir_grafo(esquema)
+#     plt.tight_layout()
+#     plt.show()
 
-    visualizar_grafo(grafo)
+
+# if __name__ == "__main__":
+
+#     from app.m02_extraccion.interpretador_esquema import interpretar_esquema
+
+#     from app.m03_modelado.constructor_grafo import construir_grafo
+
+#     raiz_backend = Path(__file__).resolve().parents[2]
+
+#     ruta_pdf = raiz_backend / "tests" / "EjemploEsquema9.pdf"
+
+#     esquema = interpretar_esquema(ruta_pdf)
+#     grafo = construir_grafo(esquema)
+
+#     visualizar_grafo(grafo)

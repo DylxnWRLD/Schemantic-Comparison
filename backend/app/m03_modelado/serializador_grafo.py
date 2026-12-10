@@ -1,7 +1,5 @@
-
 import json
 from pathlib import Path
-
 import networkx as nx
 
 
@@ -44,5 +42,4 @@ def guardar_grafo_json(
             ensure_ascii=False,
             indent=2,
         )
-
     return ruta_destino
